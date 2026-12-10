@@ -1,0 +1,143 @@
+<?php
+require_once __DIR__ . '/../includes/auth_check_student.php';
+
+$studentId = (int) $_SESSION['user_id'];
+$stmt = $pdo->prepare("SELECT department, semester, section FROM users WHERE user_id = ? AND role = 'student' AND is_verified = 1");
+$stmt->execute([$studentId]);
+$student = $stmt->fetch(PDO::FETCH_ASSOC);
+if (!$student) {
+    http_response_code(403);
+    exit('Student account is unavailable.');
+}
+
+$search = is_string($_GET['search'] ?? null) ? trim($_GET['search']) : '';
+$department = is_string($_GET['department'] ?? null) ? trim($_GET['department']) : (string) $student['department'];
+$semester = is_string($_GET['semester'] ?? null) ? trim($_GET['semester']) : (string) $student['semester'];
+
+$sql = "SELECT c.course_code, c.course_name, c.department, c.semester, c.section,
+               ca.assignment_id, u.name AS teacher_name, f.feedback_id
+        FROM courses c
+        LEFT JOIN course_assignments ca ON ca.course_id = c.course_id
+        LEFT JOIN users u ON u.user_id = ca.teacher_id AND u.role = 'teacher' AND u.is_verified = 1
+        LEFT JOIN feedback f ON f.assignment_id = ca.assignment_id AND f.student_id = ?
+        WHERE 1 = 1";
+$params = [$studentId];
+if ($search !== '') {
+    $sql .= ' AND (c.course_code LIKE ? OR c.course_name LIKE ?)';
+    $params[] = "%$search%";
+    $params[] = "%$search%";
+}
+if ($department !== '') {
+    $sql .= ' AND c.department = ?';
+    $params[] = $department;
+}
+if ($semester !== '') {
+    $sql .= ' AND c.semester = ?';
+    $params[] = $semester;
+}
+$stmt = $pdo->prepare($sql . ' ORDER BY c.department, c.semester, c.course_code, c.section, u.name');
+$stmt->execute($params);
+$courses = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$departments = $pdo->query('SELECT DISTINCT department FROM courses ORDER BY department')->fetchAll(PDO::FETCH_COLUMN);
+$semesters = $pdo->query('SELECT DISTINCT semester FROM courses ORDER BY semester')->fetchAll(PDO::FETCH_COLUMN);
+if ($department !== '' && !in_array($department, $departments, true)) {
+    $departments[] = $department;
+}
+if ($semester !== '' && !in_array($semester, $semesters, true)) {
+    $semesters[] = $semester;
+}
+
+$pageTitle = 'Course Catalog';
+require_once __DIR__ . '/../includes/header.php';
+?>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Course Catalog</h3>
+        <p class="text-body-secondary mb-0">Browse courses and check your feedback status.</p>
+    </div>
+    <a href="<?= BASE_URL ?>student/dashboard.php" class="btn btn-outline-secondary">Back to Dashboard</a>
+</div>
+
+<form method="GET" class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+                <label for="search" class="form-label small">Search</label>
+                <input type="search" class="form-control" id="search" name="search" placeholder="Course name or code" value="<?= htmlspecialchars($search) ?>">
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="department" class="form-label small">Department</label>
+                <select class="form-select" id="department" name="department">
+                    <option value="">All departments</option>
+                    <?php foreach ($departments as $dept): ?>
+                        <option value="<?= htmlspecialchars($dept) ?>" <?= $dept === $department ? 'selected' : '' ?>><?= htmlspecialchars($dept) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="semester" class="form-label small">Semester</label>
+                <select class="form-select" id="semester" name="semester">
+                    <option value="">All semesters</option>
+                    <?php foreach ($semesters as $sem): ?>
+                        <option value="<?= htmlspecialchars($sem) ?>" <?= $sem === $semester ? 'selected' : '' ?>><?= htmlspecialchars($sem) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+                <a href="<?= BASE_URL ?>student/catalog.php" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr><th>Code</th><th>Course</th><th>Department</th><th>Semester</th><th>Section</th><th>Teacher</th><th>Feedback</th></tr>
+            </thead>
+            <tbody>
+                <?php if (!$courses): ?>
+                    <tr><td colspan="7" class="text-center text-body-secondary py-4">No courses found.</td></tr>
+                <?php endif; ?>
+                <?php foreach ($courses as $course): ?>
+                    <?php
+                    $eligible = true;
+                    foreach (['department', 'semester', 'section'] as $field) {
+                        if (trim((string) $student[$field]) === '' || strcasecmp(trim((string) $student[$field]), trim((string) $course[$field])) !== 0) {
+                            $eligible = false;
+                            break;
+                        }
+                    }
+                    ?>
+                    <tr>
+                        <td class="fw-semibold"><?= htmlspecialchars($course['course_code']) ?></td>
+                        <td><?= htmlspecialchars($course['course_name']) ?></td>
+                        <td><?= htmlspecialchars($course['department']) ?></td>
+                        <td><?= htmlspecialchars($course['semester']) ?></td>
+                        <td><?= htmlspecialchars($course['section']) ?></td>
+                        <td><?= htmlspecialchars($course['teacher_name'] ?? 'Unassigned') ?></td>
+                        <td>
+                            <?php if ($course['feedback_id'] !== null): ?>
+                                <span class="badge text-bg-success">Submitted</span>
+                            <?php elseif (!$course['teacher_name'] || !$course['assignment_id']): ?>
+                                <span class="text-body-secondary small">Not assigned</span>
+                            <?php elseif (!$eligible): ?>
+                                <span class="text-body-secondary small">Not your class</span>
+                            <?php else: ?>
+                                <span class="badge text-bg-primary">Eligible</span>
+                                <button type="button" class="btn btn-sm btn-outline-primary ms-1" disabled>Give Feedback</button>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+<p class="small text-body-secondary mt-3">Feedback submission will be enabled when the feedback form is implemented.</p>
+
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>
