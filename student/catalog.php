@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../includes/auth_check_student.php';
+require_once __DIR__ . '/_helpers.php';
 
 $studentId = (int) $_SESSION['user_id'];
 $stmt = $pdo->prepare("SELECT department, semester, section FROM users WHERE user_id = ? AND role = 'student' AND is_verified = 1");
@@ -15,7 +15,7 @@ $department = is_string($_GET['department'] ?? null) ? trim($_GET['department'])
 $semester = is_string($_GET['semester'] ?? null) ? trim($_GET['semester']) : (string) $student['semester'];
 
 $sql = "SELECT c.course_code, c.course_name, c.department, c.semester, c.section,
-               ca.assignment_id, u.name AS teacher_name, f.feedback_id
+               ca.assignment_id, u.name AS teacher_name, f.feedback_id, f.status AS feedback_status
         FROM courses c
         LEFT JOIN course_assignments ca ON ca.course_id = c.course_id
         LEFT JOIN users u ON u.user_id = ca.teacher_id AND u.role = 'teacher' AND u.is_verified = 1
@@ -125,7 +125,7 @@ require __DIR__ . '/_navigation.php';
                         <td><?= htmlspecialchars($course['teacher_name'] ?? 'Unassigned') ?></td>
                         <td>
                             <?php if ($course['feedback_id'] !== null): ?>
-                                <span class="badge text-bg-success">Submitted</span>
+                                <span class="portal-status portal-status-<?= student_status_class($course['feedback_status']) ?>"><?= student_escape(ucfirst($course['feedback_status'])) ?></span>
                             <?php elseif (!$course['teacher_name'] || !$course['assignment_id']): ?>
                                 <span class="text-body-secondary small">Not assigned</span>
                             <?php elseif (!$eligible): ?>

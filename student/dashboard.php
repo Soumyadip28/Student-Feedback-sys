@@ -106,8 +106,8 @@ require __DIR__ . '/_navigation.php';
             <tbody><?php foreach ($recent as $row): ?>
                 <tr><td><div class="fw-semibold"><?= student_escape($row['course_name']) ?></div><small class="text-body-secondary"><?= student_escape($row['course_code']) ?></small></td>
                 <td><?= student_escape($row['teacher_name']) ?></td>
-                <td class="text-nowrap"><?= student_escape($row['submitted_at']) ?></td>
-                <td><span class="badge text-bg-<?= student_status_class($row['status']) ?>"><?= student_escape(ucfirst($row['status'])) ?></span></td>
+                <td class="text-nowrap"><?= student_escape(student_display_date($row['submitted_at'])) ?></td>
+                <td><span class="portal-status portal-status-<?= student_status_class($row['status']) ?>"><?= student_escape(ucfirst($row['status'])) ?></span></td>
                 <td><a class="btn btn-sm btn-outline-primary text-nowrap" href="feedback_detail.php?id=<?= (int) $row['feedback_id'] ?>">View details</a></td></tr>
             <?php endforeach; ?></tbody>
         </table></div>

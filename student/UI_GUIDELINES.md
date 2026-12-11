@@ -75,7 +75,7 @@ Modern, minimal academic SaaS: eye-catching through colour balance, readable typ
 
 ### 4.1 Proposed final colour palette
 
-These values are **design targets**, not a claim that the current CSS already uses these exact hex codes. The existing implementation uses Bootstrap theme variables. Coordinate shared adoption and test actual foreground/background combinations before release.
+These are the agreed design targets. The student stylesheet now applies the page, card, text, border and primary palette locally using Bootstrap variable overrides. Light secondary text uses #475569 instead of #64748B for extra contrast; dark primary text uses #93C5FD for action readability. Shared header/footer and other roles remain on their existing theme. Verify actual foreground/background combinations before release.
 
 | Token / meaning | Light target | Dark target |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ Semantic reference hues:
 
 Use these as semantic hues, not necessarily text colours. Choose lighter/darker accessible variants for each theme. White-on-amber or white-on-light-green may not be legible. Prefer dark text on light tints and light text on dark tints, with verified contrast. Use the 60–30–10 balance as a flexible heuristic: mostly neutral backgrounds and surfaces, restrained accents. Do not assign different meanings to the same status across roles.
 
-**Current discrepancy to resolve:** catalog Submitted badge is green and history Submitted badge is neutral; the proposed shared convention is amber for submitted/pending review, sky for reviewed, emerald for resolved. Green success alerts remain separate from status badges. Always include readable status text, not colour alone.
+**Implemented student status convention:** amber for submitted/pending review, sky for reviewed, emerald for resolved. The dashboard, catalog, history and details use the same pill styling with readable labels. Green success alerts remain separate from status badges.
 
 ### 4.2 Component and layout standards
 
@@ -197,8 +197,8 @@ Based on the local screenshots and manual tests shared during development. Updat
 - [ ] Apply agreed colour tokens and semantic status mapping consistently; verify contrast.
 - [ ] Refine dashboard hierarchy and catalog status summaries, search/filter and empty states.
 - [ ] Refine survey field-level validation, completion indicator visibility and submission confirmation; make comment length language user-friendly while preserving the backend byte limit.
-- [ ] Polish feedback history, status filters, average ratings and actions.
-- [ ] Polish details with overall average, separate general comments and status sequence (no invented review timestamps).
+- [x] Implement feedback history polish: status filters, average ratings and actions (local QA pending).
+- [x] Implement details with overall average, separate general comments and status sequence (local QA pending).
 - [ ] Add a professionally formatted PDF receipt with authorized access, readable pagination and safe text handling; retain text fallback if needed.
 - [ ] Refine profile layout and optional password strength guidance without breaking shared authentication rules.
 - [ ] Agree on human-readable dates and explicit timezone handling; current timestamps are database values, not necessarily browser-local.
