@@ -17,6 +17,7 @@ if (passwordForm && typeof TextEncoder !== 'undefined') {
     const panel = document.getElementById('password-guidance');
     const length = document.getElementById('password-length');
     const meter = document.getElementById('password-length-meter');
+    const fill = meter.querySelector('.profile-length-fill');
     const hint = document.getElementById('password-length-hint');
     const match = document.getElementById('password-match');
     const encoder = new TextEncoder();
@@ -25,7 +26,10 @@ if (passwordForm && typeof TextEncoder !== 'undefined') {
         const bytes = encoder.encode(next.value).length;
         panel.hidden = count === 0;
         length.textContent = count + (count === 1 ? ' character' : ' characters');
-        meter.value = Math.min(count, 15);
+        const cappedLength = Math.min(count, 15);
+        meter.setAttribute('aria-valuenow', String(cappedLength));
+        meter.setAttribute('aria-valuetext', count + (count === 1 ? ' character' : ' characters') + ' toward a recommended 15');
+        fill.style.width = (cappedLength / 15 * 100) + '%';
         let message, tone;
         if (bytes > 72 || next.value.includes('\u0000')) {
             message = 'Password exceeds the allowed byte limit or contains an invalid character.'; tone = 'danger';
@@ -36,6 +40,7 @@ if (passwordForm && typeof TextEncoder !== 'undefined') {
         } else {
             message = 'Recommended length reached. Use a unique password.'; tone = 'success';
         }
+        meter.dataset.tone = tone;
         hint.dataset.tone = tone;
         if (hint.textContent !== message) hint.textContent = message;
         match.hidden = confirm.value.length === 0;

@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!preg_match('/^[^\p{Cc}]{1,100}$/uD', $name)) $errors[] = 'Enter a name containing 1 to 100 characters.';
         if ($phone !== '' && !preg_match('/^\+?[0-9]{7,14}$/D', $phone)) {
             // Up to 15 digits without a country-code plus sign.
-            if (!preg_match('/^[0-9]{7,15}$/D', $phone)) $errors[] = 'Enter 7 to 15 digits, optionally starting with + (maximum 15 characters total).';
+            if (!preg_match('/^[0-9]{7,15}$/D', $phone)) $errors[] = 'Use 7–15 digits, or + followed by 7–14 digits.';
         }
         if (!$errors) {
             try {
@@ -112,7 +112,7 @@ require __DIR__ . '/_navigation.php';
                     <input id="name" name="name" class="form-control" autocomplete="name" maxlength="100" required value="<?= student_escape($name) ?>"></div>
                 <div class="mb-3"><label for="phone" class="form-label">Phone number <span class="text-body-secondary small">(optional)</span></label>
                     <input type="tel" id="phone" name="phone" class="form-control" autocomplete="tel" maxlength="15" value="<?= student_escape($phone) ?>" aria-describedby="phone-help">
-                    <div id="phone-help" class="form-text">Enter 7–15 digits with an optional leading + (15 characters total), or leave blank.</div></div>
+                    <div id="phone-help" class="form-text">Use 7–15 digits, or + followed by 7–14 digits. Leave blank if not needed.</div></div>
                 <button class="btn btn-primary" type="submit">Save changes</button>
             </form>
         </div></section>
@@ -133,7 +133,7 @@ require __DIR__ . '/_navigation.php';
                     <?php if ($field === 'new_password'): ?>
                     <div id="password-guidance" class="profile-password-guidance mt-2" hidden>
                         <div class="d-flex flex-wrap justify-content-between gap-2 small"><strong>Password length</strong><span id="password-length" class="portal-number">0 characters</span></div>
-                        <meter id="password-length-meter" min="0" max="15" value="0" aria-label="Password length toward recommended 15 characters"></meter>
+                        <div id="password-length-meter" class="profile-length-track" role="meter" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" aria-valuetext="0 characters" aria-label="Password length toward recommended 15 characters"><div class="profile-length-fill" aria-hidden="true"></div></div>
                         <p id="password-length-hint" class="small mb-0" role="status"></p>
                     </div>
                     <?php elseif ($field === 'confirm_password'): ?>
