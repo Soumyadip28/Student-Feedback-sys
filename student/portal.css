@@ -1,0 +1,70 @@
+/* Role-local UI foundation. Bootstrap theme variables preserve light/dark support. */
+main:has(.student-portal-nav) {
+    --portal-surface: var(--bs-body-bg);
+    --portal-subtle: var(--bs-tertiary-bg);
+    --portal-border: var(--bs-border-color);
+    background: var(--portal-subtle);
+}
+.student-portal-nav {
+    border-bottom: 1px solid var(--bs-border-color);
+    padding-bottom: .65rem;
+}
+.student-portal-nav .nav-link {
+    border-radius: .55rem;
+    padding: .65rem .9rem;
+    font-size: .9rem;
+    font-weight: 500;
+}
+.student-portal-nav .nav-link.active {
+    color: var(--bs-primary-text-emphasis);
+    background: var(--bs-primary-bg-subtle);
+    font-weight: 650;
+}
+.student-portal-nav .nav-link:hover:not(.active) {
+    background: var(--bs-secondary-bg);
+    color: var(--bs-body-color) !important;
+}
+main:has(.student-portal-nav) .card {
+    background: var(--portal-surface);
+    border: 1px solid var(--portal-border) !important;
+    border-radius: .9rem;
+    --bs-box-shadow-sm: 0 2px 8px rgba(0,0,0,.045);
+}
+main:has(.student-portal-nav) :is(h1,h3.fw-bold) {
+    letter-spacing: -.025em;
+    line-height: 1.2;
+}
+main:has(.student-portal-nav) .table > :not(caption) > * > * {
+    padding: .8rem .75rem;
+}
+main:has(.student-portal-nav) .table thead th {
+    background: var(--portal-subtle);
+    color: var(--bs-secondary-color);
+    font-size: .8rem;
+    font-weight: 650;
+}
+main:has(.student-portal-nav) .table tbody tr:last-child > * { border-bottom: 0; }
+main:has(.student-portal-nav) .table-responsive { border-radius: .85rem; }
+main:has(.student-portal-nav) :is(.btn,.form-control,.form-select) { border-radius: .55rem; }
+main:has(.student-portal-nav) :is(a,button,input,select,textarea):focus-visible {
+    outline: 2px solid var(--bs-primary-text-emphasis);
+    outline-offset: 3px;
+}
+.portal-metric-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: .65rem;
+    flex: 0 0 auto;
+}
+.portal-metric-icon svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+main:has(.student-portal-nav) .progress { height: .7rem; border-radius: 1rem; }
+main:has(.student-portal-nav) .progress-bar { border-radius: 1rem; }
+@media (max-width: 575.98px) {
+    .student-portal-nav .nav-link { padding: .55rem .65rem; font-size: .85rem; }
+    main:has(.student-portal-nav) .table > :not(caption) > * > * { padding: .65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    main:has(.student-portal-nav) .progress-bar { transition: none; }
+}

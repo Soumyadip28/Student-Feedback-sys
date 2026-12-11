@@ -46,17 +46,16 @@ require __DIR__ . '/_navigation.php';
 
 <div class="row g-3 mb-4">
     <?php foreach ([
-        ['Feedback submitted', $stats['total'], 'All your submissions', 'primary'],
-        ['Pending reviews', $stats['pending'], 'Awaiting administrator review', 'warning'],
-        ['Reviewed', $stats['reviewed'], 'Reviewed, awaiting resolution', 'info'],
-        ['Resolved feedback', $stats['resolved'], 'Completed review process', 'success']
-    ] as [$label, $value, $hint, $color]): ?>
-    <div class="col-6 col-lg-3">
+        ['Feedback submitted', $stats['total'], 'All your submissions', 'primary', '<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/>'],
+        ['Pending reviews', $stats['pending'], 'Awaiting administrator review', 'warning', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+        ['Reviewed', $stats['reviewed'], 'Reviewed, awaiting resolution', 'info', '<path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/>'],
+        ['Resolved feedback', $stats['resolved'], 'Completed review process', 'success', '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>']
+    ] as [$label, $value, $hint, $color, $iconPath]): ?>
+    <div class="col-12 col-sm-6 col-lg-3">
         <div class="card h-100 shadow-sm"><div class="card-body p-3 p-lg-4">
-            <div class="small fw-semibold text-body-secondary mb-2"><?= student_escape($label) ?></div>
+            <div class="d-flex align-items-start justify-content-between gap-2 mb-3"><div class="small fw-semibold text-body-secondary"><?= student_escape($label) ?></div><span class="portal-metric-icon bg-<?= $color ?>-subtle text-<?= $color ?>-emphasis" aria-hidden="true"><svg viewBox="0 0 24 24"><?= $iconPath ?></svg></span></div>
             <div class="h2 fw-bold mb-2" style="font-variant-numeric: tabular-nums"><?= (int) $value ?></div>
             <div class="small text-body-secondary"><?= student_escape($hint) ?></div>
-            <div class="border-top border-3 border-<?= $color ?> mt-3" style="width: 2rem" aria-hidden="true"></div>
         </div></div>
     </div>
     <?php endforeach; ?>
@@ -81,9 +80,9 @@ require __DIR__ . '/_navigation.php';
         <section class="card h-100 shadow-sm"><div class="card-body p-4">
             <h2 class="h5 fw-semibold mb-3">Quick actions</h2>
             <div class="d-grid gap-2">
-                <a class="btn btn-outline-primary text-start" href="catalog.php">Browse courses</a>
-                <a class="btn btn-outline-secondary text-start" href="my_feedback.php">My feedback history</a>
-                <a class="btn btn-outline-secondary text-start" href="profile.php">Manage my profile</a>
+                <a class="btn btn-outline-primary text-start d-flex justify-content-between align-items-center gap-2" href="catalog.php">Browse courses<span aria-hidden="true">&rarr;</span></a>
+                <a class="btn btn-outline-secondary text-start d-flex justify-content-between align-items-center gap-2" href="my_feedback.php">My feedback history<span aria-hidden="true">&rarr;</span></a>
+                <a class="btn btn-outline-secondary text-start d-flex justify-content-between align-items-center gap-2" href="profile.php">Manage my profile<span aria-hidden="true">&rarr;</span></a>
             </div>
         </div></section>
     </div>

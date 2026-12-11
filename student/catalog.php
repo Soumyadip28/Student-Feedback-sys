@@ -55,7 +55,8 @@ require __DIR__ . '/_navigation.php';
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
-        <h3 class="fw-bold mb-1">Course Catalog</h3>
+        <div class="small text-uppercase fw-semibold text-primary mb-2">Student portal</div>
+        <h1 class="h3 fw-bold mb-1">Course Catalog</h1>
         <p class="text-body-secondary mb-0">Browse courses and check your feedback status.</p>
     </div>
     <a href="<?= BASE_URL ?>student/dashboard.php" class="btn btn-outline-secondary">Back to Dashboard</a>
@@ -73,7 +74,7 @@ require __DIR__ . '/_navigation.php';
                 <select class="form-select" id="department" name="department">
                     <option value="">All departments</option>
                     <?php foreach ($departments as $dept): ?>
-                        <option value="<?= htmlspecialchars($dept) ?>" <?= $dept === $department ? 'selected' : '' ?>><?= htmlspecialchars($dept) ?></option>
+                        <option value="<?= htmlspecialchars($dept) ?>" <?= $dept === $department ? 'selected' : '' ?>><?= htmlspecialchars(strtoupper((string) $dept)) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -94,6 +95,7 @@ require __DIR__ . '/_navigation.php';
     </div>
 </form>
 
+<div class="small text-body-secondary mb-3"><strong><?= count($courses) ?></strong> <?= count($courses) === 1 ? 'result' : 'results' ?> found</div>
 <div class="card border-0 shadow-sm">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
@@ -102,7 +104,7 @@ require __DIR__ . '/_navigation.php';
             </thead>
             <tbody>
                 <?php if (!$courses): ?>
-                    <tr><td colspan="7" class="text-center text-body-secondary py-4">No courses found.</td></tr>
+                    <tr><td colspan="7" class="text-center text-body-secondary py-4">No courses match your filters. Try a different search or reset the filters.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($courses as $course): ?>
                     <?php
@@ -117,7 +119,7 @@ require __DIR__ . '/_navigation.php';
                     <tr>
                         <td class="fw-semibold"><?= htmlspecialchars($course['course_code']) ?></td>
                         <td><?= htmlspecialchars($course['course_name']) ?></td>
-                        <td><?= htmlspecialchars($course['department']) ?></td>
+                        <td><?= htmlspecialchars(strtoupper((string) $course['department'])) ?></td>
                         <td><?= htmlspecialchars($course['semester']) ?></td>
                         <td><?= htmlspecialchars($course['section']) ?></td>
                         <td><?= htmlspecialchars($course['teacher_name'] ?? 'Unassigned') ?></td>
@@ -129,8 +131,7 @@ require __DIR__ . '/_navigation.php';
                             <?php elseif (!$eligible): ?>
                                 <span class="text-body-secondary small">Not your class</span>
                             <?php else: ?>
-                                <span class="badge text-bg-primary">Eligible</span>
-                                <a class="btn btn-sm btn-outline-primary ms-1" href="<?= BASE_URL ?>student/feedback_submit.php?assignment_id=<?= (int) $course['assignment_id'] ?>">Give Feedback</a>
+                                <a class="btn btn-sm btn-outline-primary text-nowrap" href="<?= BASE_URL ?>student/feedback_submit.php?assignment_id=<?= (int) $course['assignment_id'] ?>">Give Feedback</a>
                             <?php endif; ?>
                         </td>
                     </tr>
