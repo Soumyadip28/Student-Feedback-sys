@@ -82,13 +82,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+$answeredCount = 0;
+foreach ($questions as $question) {
+    if (in_array($ratings[$question['question_id']] ?? null, ['1','2','3','4','5'], true)) $answeredCount++;
+}
+$questionCount = count($questions);
+$ratingLabels = [1 => 'Very poor', 2 => 'Poor', 3 => 'Fair', 4 => 'Good', 5 => 'Excellent'];
 $pageTitle = 'Give Feedback';
 require_once __DIR__ . '/../includes/header.php';
 require __DIR__ . '/_navigation.php';
 ?>
 <div class="mx-auto" style="max-width: 820px">
     <a href="<?= BASE_URL ?>student/catalog.php" class="btn btn-sm btn-outline-secondary mb-3">Back to Course Catalog</a>
-    <h3 class="fw-bold">Give Feedback</h3>
+    <div class="small text-uppercase fw-semibold text-primary mb-2">Student portal</div>
+    <h1 class="h3 fw-bold">Give Feedback</h1>
     <p class="text-body-secondary">Share constructive feedback about your learning experience.</p>
     <div class="card shadow-sm mb-4"><div class="card-body">
         <div class="small text-body-secondary"><?= student_escape($course['course_code']) ?></div>
@@ -99,28 +106,48 @@ require __DIR__ . '/_navigation.php';
     <?php if (!$questions): ?>
         <div class="alert alert-warning">Survey questions are not available yet. Please contact your administrator.</div>
     <?php else: ?>
-    <form method="post" action="?assignment_id=<?= (int) $assignmentId ?>" class="card shadow-sm">
+    <form method="post" action="?assignment_id=<?= (int) $assignmentId ?>" class="card shadow-sm student-survey" id="student-survey">
         <div class="card-body p-3 p-md-4">
             <input type="hidden" name="csrf_token" value="<?= student_escape(csrf_token()) ?>">
-            <h5 class="fw-semibold">Course evaluation</h5>
-            <p class="small text-body-secondary">1 = Very poor, 5 = Excellent. All questions are required.</p>
+            <h2 class="h5 fw-semibold">Course evaluation</h2>
+            <p class="small text-body-secondary">Choose one rating per question. All ratings and general comments are required.</p>
+            <div class="student-survey-progress mb-4 p-3 rounded-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <span class="fw-semibold small">Question progress</span>
+                    <span id="survey-progress-label" class="small text-body-secondary" aria-live="polite"><?= $answeredCount ?> of <?= $questionCount ?> answered</span>
+                </div>
+                <div class="progress" id="survey-progress" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="<?= $questionCount ?>" aria-valuenow="<?= $answeredCount ?>">
+                    <div class="progress-bar" style="width: <?= (int) round(100 * $answeredCount / $questionCount) ?>%"></div>
+                </div>
+            </div>
             <?php foreach ($questions as $index => $q): $qid = (int) $q['question_id']; ?>
-                <fieldset class="border-bottom pb-3 mb-3">
+                <fieldset class="student-rating-question border-bottom pb-4 mb-4">
                     <legend class="fs-6 fw-semibold"><?= $index + 1 ?>. <?= student_escape($q['question']) ?></legend>
-                    <div class="d-flex gap-2 flex-wrap">
+                    <div class="student-rating-options">
                         <?php for ($rating = 1; $rating <= 5; $rating++): ?>
                             <input type="radio" class="btn-check" name="ratings[<?= $qid ?>]" id="r<?= $qid ?>-<?= $rating ?>" value="<?= $rating ?>" <?= ($ratings[$qid] ?? null) === (string) $rating ? 'checked' : '' ?> required>
-                            <label class="btn btn-outline-primary" for="r<?= $qid ?>-<?= $rating ?>"><?= $rating ?> ★</label>
+                            <label class="btn student-rating-option" for="r<?= $qid ?>-<?= $rating ?>">
+                                <span class="student-rating-value"><?= $rating ?> <span aria-hidden="true">★</span></span>
+                                <span class="student-rating-label"><?= student_escape($ratingLabels[$rating]) ?></span>
+                            </label>
                         <?php endfor; ?>
                     </div>
                 </fieldset>
             <?php endforeach; ?>
-            <label for="comments" class="form-label fw-semibold">General comments</label>
-            <textarea id="comments" name="comments" class="form-control mb-3" rows="5" required maxlength="4000" placeholder="What worked well? What could be improved?"><?= student_escape($comments) ?></textarea>
-            <p class="small text-body-secondary">Review your answers carefully. Each course assignment can be reviewed only once.</p>
-            <button class="btn btn-primary" type="submit">Submit Feedback</button>
+            <label for="comments" class="form-label fw-semibold">General comments <span class="small text-body-secondary fw-normal">(required)</span></label>
+            <textarea id="comments" name="comments" class="form-control" rows="5" required maxlength="4000" aria-describedby="comments-help comments-count" placeholder="What worked well? What could be improved?"><?= student_escape($comments) ?></textarea>
+            <div class="d-flex flex-wrap justify-content-between gap-2 mt-2 mb-4 small text-body-secondary">
+                <span id="comments-help">Be specific, respectful and constructive. Maximum 4,000 bytes.</span>
+                <span id="comments-count" class="text-nowrap"><?= strlen($comments) ?> / 4000 bytes</span>
+            </div>
+            <div class="student-survey-progress p-3 rounded-3 mb-3">
+                <div class="fw-semibold small mb-1">Before you submit</div>
+                <p class="small text-body-secondary mb-0">Review your answers carefully. Each course assignment can be reviewed only once.</p>
+            </div>
+            <button class="btn btn-primary px-4" type="submit">Submit Feedback</button>
         </div>
     </form>
+    <script src="<?= BASE_URL ?>student/survey.js" defer></script>
     <?php endif; ?>
 </div>
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

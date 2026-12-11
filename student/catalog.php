@@ -67,7 +67,7 @@ require __DIR__ . '/_navigation.php';
         <div class="row g-2 align-items-end">
             <div class="col-12 col-md-4">
                 <label for="search" class="form-label small">Search</label>
-                <input type="search" class="form-control" id="search" name="search" placeholder="Course name or code" value="<?= htmlspecialchars($search) ?>">
+                <div class="input-group"><span class="input-group-text" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></span><input type="search" class="form-control" id="search" name="search" placeholder="Course name or code" value="<?= htmlspecialchars($search) ?>"></div>
             </div>
             <div class="col-6 col-md-3">
                 <label for="department" class="form-label small">Department</label>
@@ -100,11 +100,11 @@ require __DIR__ . '/_navigation.php';
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead>
-                <tr><th>Code</th><th>Course</th><th>Department</th><th>Semester</th><th>Section</th><th>Teacher</th><th>Feedback</th></tr>
+                <tr><th scope="col">Code</th><th scope="col">Course</th><th scope="col">Department</th><th scope="col">Semester</th><th scope="col">Section</th><th scope="col">Teacher</th><th scope="col">Feedback</th></tr>
             </thead>
             <tbody>
                 <?php if (!$courses): ?>
-                    <tr><td colspan="7" class="text-center text-body-secondary py-4">No courses match your filters. Try a different search or reset the filters.</td></tr>
+                    <tr><td colspan="7" class="text-center text-body-secondary py-4"><div class="fw-semibold text-body mb-1">No matching courses</div><div class="small mb-3">Try a different course name, code, department or semester.</div><a class="btn btn-sm btn-outline-primary" href="<?= BASE_URL ?>student/catalog.php">Reset filters</a></td></tr>
                 <?php endif; ?>
                 <?php foreach ($courses as $course): ?>
                     <?php
