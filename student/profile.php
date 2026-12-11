@@ -82,25 +82,27 @@ require __DIR__ . '/_navigation.php';
 <?php if ($errors): ?>
 <div class="alert alert-danger" role="alert"><p class="fw-semibold mb-1">Please review the following:</p><ul class="mb-0"><?php foreach ($errors as $error): ?><li><?= student_escape($error) ?></li><?php endforeach; ?></ul></div>
 <?php endif; ?>
-<div class="row g-3">
+<div class="row g-3 g-xl-4 student-profile">
     <div class="col-lg-4">
-        <section class="card shadow-sm mb-3"><div class="card-body p-4">
-            <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-3" style="width:56px;height:56px" aria-hidden="true"><?= icon('student', 'app-icon') ?></div>
+        <section class="card shadow-sm mb-3"><div class="card-body p-3 p-md-4">
+            <div class="profile-avatar mb-3" aria-hidden="true"><?= icon('student', 'app-icon') ?></div>
             <h2 class="h5 fw-semibold text-break"><?= student_escape($student['name']) ?></h2>
             <p class="small text-body-secondary text-break"><?= student_escape($student['email']) ?></p>
-            <span class="badge text-bg-primary">Student</span> <span class="badge text-bg-success">Verified</span>
-            <hr>
-            <h3 class="h6 fw-semibold">Academic information</h3>
-            <dl class="mb-0">
+            <div class="d-flex flex-wrap gap-2"><span class="profile-role">Student</span><span class="portal-status portal-status-success">Verified</span></div>
+            <hr class="my-4">
+            <h3 class="h6 fw-semibold mb-1">Academic information</h3>
+            <p class="small text-body-secondary mb-3">Managed by your institution</p>
+            <dl class="profile-academic mb-0">
                 <?php foreach (['Roll / registration number' => $student['student_number'], 'Department' => strtoupper((string) $student['department']), 'Semester' => $student['semester'], 'Section' => $student['section']] as $label => $value): ?>
-                <dt class="small text-body-secondary mt-3"><?= student_escape($label) ?></dt><dd class="mb-0 text-break"><?= student_escape($value ?: 'Not provided') ?></dd>
+                <div><dt class="small text-body-secondary"><?= student_escape($label) ?></dt><dd class="mb-0 fw-medium text-break"><?= student_escape($value ?: 'Not provided') ?></dd></div>
                 <?php endforeach; ?>
             </dl>
-            <p class="small text-body-secondary mt-3 mb-0">Contact your administrator to correct academic details or your email address.</p>
+            <div class="profile-note mt-3"><strong class="small">Need a correction?</strong><p class="small text-body-secondary mb-0 mt-1">Contact your administrator to update your academic details or email address.</p></div>
         </div></section>
     </div>
     <div class="col-lg-8">
         <section class="card shadow-sm mb-3"><div class="card-body p-3 p-md-4">
+            <div class="profile-section-label mb-2">CONTACT DETAILS</div>
             <h2 class="h5 fw-semibold mb-1">Personal information</h2>
             <p class="small text-body-secondary mb-3">Update your display name and optional contact number.</p>
             <form method="post">
@@ -110,40 +112,41 @@ require __DIR__ . '/_navigation.php';
                     <input id="name" name="name" class="form-control" autocomplete="name" maxlength="100" required value="<?= student_escape($name) ?>"></div>
                 <div class="mb-3"><label for="phone" class="form-label">Phone number <span class="text-body-secondary small">(optional)</span></label>
                     <input type="tel" id="phone" name="phone" class="form-control" autocomplete="tel" maxlength="15" value="<?= student_escape($phone) ?>" aria-describedby="phone-help">
-                    <div id="phone-help" class="form-text">Digits only, with an optional leading +.</div></div>
+                    <div id="phone-help" class="form-text">Enter 7–15 digits with an optional leading + (15 characters total), or leave blank.</div></div>
                 <button class="btn btn-primary" type="submit">Save changes</button>
             </form>
         </div></section>
         <section class="card shadow-sm"><div class="card-body p-3 p-md-4">
+            <div class="profile-section-label mb-2">ACCOUNT SECURITY</div>
             <h2 class="h5 fw-semibold mb-1">Change password</h2>
             <p class="small text-body-secondary mb-3">Verify your current password before setting a new one.</p>
-            <form method="post">
+            <form method="post" id="student-password-form">
                 <input type="hidden" name="action" value="password">
+                <input type="hidden" name="username" autocomplete="username" value="<?= student_escape($student['email']) ?>">
                 <input type="hidden" name="csrf_token" value="<?= student_escape(csrf_token()) ?>">
                 <?php foreach (['current_password' => 'Current password','new_password' => 'New password','confirm_password' => 'Confirm new password'] as $field => $label): ?>
                 <div class="mb-3"><label for="<?= $field ?>" class="form-label"><?= $label ?></label>
                     <div class="input-group">
-                        <input class="form-control" type="password" id="<?= $field ?>" name="<?= $field ?>" required autocomplete="<?= $field === 'current_password' ? 'current-password' : 'new-password' ?>" <?= $field !== 'current_password' ? 'minlength="6" maxlength="72" aria-describedby="password-help"' : '' ?>>
-                        <button type="button" class="btn btn-outline-secondary d-none password-toggle" data-target="<?= $field ?>" aria-controls="<?= $field ?>" aria-pressed="false">Show</button>
+                        <input class="form-control" type="password" id="<?= $field ?>" name="<?= $field ?>" required autocomplete="<?= $field === 'current_password' ? 'current-password' : 'new-password' ?>" <?= $field !== 'current_password' ? ($field === 'new_password' ? 'minlength="6" maxlength="72" aria-describedby="password-help password-guidance"' : 'minlength="6" maxlength="72" aria-describedby="password-help password-match"') : '' ?>>
+                        <button type="button" class="btn btn-outline-secondary d-none password-toggle" data-target="<?= $field ?>" aria-controls="<?= $field ?>" aria-pressed="false" aria-label="Show or hide <?= strtolower($label) ?>">Show</button>
                     </div>
+                    <?php if ($field === 'new_password'): ?>
+                    <div id="password-guidance" class="profile-password-guidance mt-2" hidden>
+                        <div class="d-flex flex-wrap justify-content-between gap-2 small"><strong>Password length</strong><span id="password-length" class="portal-number">0 characters</span></div>
+                        <meter id="password-length-meter" min="0" max="15" value="0" aria-label="Password length toward recommended 15 characters"></meter>
+                        <p id="password-length-hint" class="small mb-0" role="status"></p>
+                    </div>
+                    <?php elseif ($field === 'confirm_password'): ?>
+                    <p id="password-match" class="small mt-2 mb-0" role="status" hidden></p>
+                    <?php endif; ?>
                 </div>
                 <?php endforeach; ?>
-                <p id="password-help" class="form-text mb-3">Use at least 6 characters. A longer, unique password is recommended (maximum 72 bytes).</p>
+                <p id="password-help" class="form-text mb-3">Minimum 6 characters; aim for 15 or more using a unique password or passphrase. Maximum 72 UTF-8 bytes. Length alone does not guarantee strength.</p>
+                <div class="profile-note mb-3"><strong class="small">Security tip</strong><p class="small text-body-secondary mb-0 mt-1">Avoid reusing passwords from other accounts. A password manager can help.</p></div>
                 <button class="btn btn-primary" type="submit">Update password</button>
             </form>
         </div></section>
     </div>
 </div>
-<script>
-document.querySelectorAll('.password-toggle').forEach(button => {
-    button.classList.remove('d-none');
-    button.addEventListener('click', () => {
-        const input = document.getElementById(button.dataset.target);
-        const visible = input.type === 'password';
-        input.type = visible ? 'text' : 'password';
-        button.textContent = visible ? 'Hide' : 'Show';
-        button.setAttribute('aria-pressed', String(visible));
-    });
-});
-</script>
+<script src="profile.js" defer></script>
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

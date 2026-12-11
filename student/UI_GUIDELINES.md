@@ -204,7 +204,7 @@ Based on the local screenshots and manual tests shared during development. Updat
 - [x] Implement feedback history polish: status filters, average ratings and actions (initial light-mode QA passed).
 - [x] Implement details with overall average, separate general comments and status sequence (initial light-mode QA passed).
 - [x] Implement A4 print / Save as PDF receipt with ownership checks and TXT fallback (sample Safari PDF export and single-page A4 pagination QA passed; long/multilingual comments and authorization edge cases pending). Direct server-side PDF attachment remains a separate possible enhancement.
-- [ ] Refine profile layout and optional password strength guidance without breaking shared authentication rules.
+- [x] Refine profile layout and add advisory password length/match guidance without changing shared authentication rules (local QA pending).
 - [ ] Agree on human-readable dates and explicit timezone handling; current timestamps are database values, not necessarily browser-local.
 - [ ] Test mobile/tablet, light/dark/auto, keyboard, empty/error states, long names and multilingual comments.
 - [ ] Complete negative security tests and final code review.
@@ -237,3 +237,9 @@ Quality over speed: finish working features, consistent visual design, accessibi
 - Recommended Safari settings: A4, Portrait, 100% scaling, all pages, print backgrounds enabled, browser headers/footers disabled; choose PDF → Save as PDF. No printer or extra dependency required. The result is browser-generated, not a direct server PDF download.
 - Privacy: browser-generated PDF metadata can include the local account's author name. The private-copy label is not encryption or access control once exported. Review metadata before external sharing; never commit private receipt files.
 - Scope of pass: one representative desktop Safari export. Long or multilingual comments, multi-page layout, other browsers, ownership denial and mobile receipt testing remain pending. Do not mark the full security/accessibility audit complete on this basis.
+
+## Profile refinement — 11 December 2026
+
+- Profile screenshot review: existing light mode, editable contact details and password controls visible. Updated student-local styling now separates identity, institution-managed academic details, contact information and account security; more visible field borders, mobile-friendly controls and semantic colours reuse the established palette.
+- `profile.js` moves visibility controls out of inline script and adds advisory live Unicode code-point length, UTF-8 byte limit and confirmation-match guidance. Fifteen characters is a recommendation, not a new requirement or strength guarantee. Server-side six-character minimum, 72-byte limit, current-password verification, matching/different password checks, hashing, CSRF and session handling are unchanged. No password values are logged or stored by the script. Hidden username autocomplete hint may assist password managers; browser prompts remain browser-controlled.
+- Test after pull: PHP lint, light/dark profile, narrow widths, name/phone updates including invalid phone, Show/Hide, short/long Unicode password guidance, mismatch, wrong current password, successful password change and subsequent login. Use demo credentials only and never include passwords in screenshots. No shared files or database changes.

@@ -191,3 +191,25 @@ main:has(.student-portal-nav) .progress-bar { background-color: #2563eb; }
 .portal-response + .portal-response { border-top: 1px solid var(--portal-border); }
 main:has(.student-portal-nav) .portal-answer-bar { height: .4rem; }
 .portal-comment { overflow-wrap: anywhere; }
+
+/* Profile-only refinements; no changes to shared auth or other role pages. */
+.student-profile { --profile-input-border: #64748b; --profile-good: #065f46; --profile-error: #b91c1c; }
+[data-bs-theme="dark"] .student-profile { --profile-input-border: #94a3b8; --profile-good: #a7f3d0; --profile-error: #fca5a5; }
+.student-profile .profile-avatar { display:inline-grid; place-items:center; width:3.75rem; height:3.75rem; border-radius:1rem; color:var(--bs-primary-text-emphasis); background:var(--bs-primary-bg-subtle); }
+.student-profile .profile-avatar svg { width:1.6rem; height:1.6rem; }
+.student-profile .profile-role { display:inline-flex; align-items:center; border-radius:999px; padding:.3rem .65rem; font-size:.75rem; font-weight:650; color:var(--bs-primary-text-emphasis); background:var(--bs-primary-bg-subtle); }
+.student-profile .profile-academic { display:grid; gap:.65rem; }
+.student-profile .profile-academic > div { padding:.7rem .85rem; border:1px solid var(--portal-border); border-radius:.55rem; background:var(--portal-subtle); }
+.student-profile .profile-note, .student-profile .profile-password-guidance { border:1px solid var(--portal-border); border-radius:.65rem; background:var(--portal-subtle); padding:.8rem .9rem; overflow-wrap:anywhere; }
+.student-profile .profile-section-label { color:var(--bs-primary-text-emphasis); font-size:.7rem; font-weight:700; letter-spacing:.07em; }
+.student-profile .form-control { min-height:2.75rem; border-color:var(--profile-input-border); }
+.student-profile .password-toggle { min-width:4.5rem; min-height:2.75rem; color:var(--bs-body-color); border-color:var(--profile-input-border); }
+.student-profile .password-toggle:hover { background:var(--portal-subtle); color:var(--bs-body-color); }
+.student-profile .profile-password-guidance meter { width:100%; height:.65rem; display:block; margin:.55rem 0; accent-color:var(--bs-primary-text-emphasis); }
+.student-profile [data-tone="success"] { color:var(--profile-good); }
+.student-profile [data-tone="danger"] { color:var(--profile-error); }
+.student-profile [data-tone="neutral"] { color:var(--bs-secondary-color); }
+@media (max-width:575.98px) {
+    .student-profile .form-control { font-size:1rem; }
+    .student-profile form > .btn[type="submit"] { width:100%; min-height:2.75rem; }
+}
