@@ -26,7 +26,7 @@ PHP 8.2, MySQL 8.0, HTML, local Bootstrap CSS/JS, JavaScript, Docker/Podman Comp
 | `feedback_submit.php` | Dynamic ratings, required general comments, validation and transactional submission |
 | `my_feedback.php` | Current student's submission history and actions |
 | `feedback_detail.php` | Read-only ratings, comments and current status |
-| `download_feedback.php` | Authorized downloadable text receipt (PDF planned) |
+| `download_feedback.php` | Authorized downloadable UTF-8 text receipt (fallback) |
 | `profile.php` | Academic information, name/phone updates, password change |
 | `_helpers.php` | Student authentication integration, escaping, CSRF checks, ownership-scoped queries, status mapping |
 | `_navigation.php` | Student navigation and active-page state; loads student stylesheet |
@@ -46,7 +46,7 @@ Student login → Overview → Course Catalog → Give Feedback → My Feedback 
 - Status values: `submitted` → `reviewed` → `resolved`. The student can read status; moderation belongs to Part 3. The present schema has a submission timestamp but no separate review/resolution timestamp. Do not invent timestamps or claim a historical audit trail.
 - Dashboard total/pending/reviewed/resolved counts come from the logged-in student's feedback. Completion = completed eligible assignments / all currently eligible assignments, rounded to a whole percent; zero eligible assignments shows 0% and an explanatory message.
 - Profile: name and phone are editable; academic information and email are read-only here. Password update requires current password verification and matching new passwords, minimum six characters and maximum 72 bytes under current project rules. Recommend longer unique passwords.
-- Receipt currently downloads a UTF-8 TXT file. PDF is an enhancement, not a completed feature.
+- Receipt supports an authorized A4 print view for browser Save as PDF, plus a downloadable UTF-8 TXT fallback. A direct server-generated PDF attachment is not implemented.
 
 ### Shared database relationships
 
@@ -188,7 +188,7 @@ Based on the local screenshots and manual tests shared during development. Updat
 | Submission after UI update | Success alert and two entries observed |
 | Live comment counter | Displayed, live update still to verify |
 | Full survey completion / validation edge cases | Pending dedicated checks |
-| Final dashboard metrics after second submission | Recheck expected 2 of 6 (33%) |
+| Final dashboard metrics after second submission | Passed: 2 of 6 (33%), 2 pending, 0 reviewed, 0 resolved in both desktop themes |
 | Mobile, keyboard, measured contrast, all pages in both themes | Pending |
 | Comprehensive security and role integration | Pending |
 
@@ -197,9 +197,9 @@ Based on the local screenshots and manual tests shared during development. Updat
 - [ ] Apply agreed colour tokens and semantic status mapping consistently; verify contrast.
 - [ ] Refine dashboard hierarchy and catalog status summaries, search/filter and empty states.
 - [ ] Refine survey field-level validation, completion indicator visibility and submission confirmation; make comment length language user-friendly while preserving the backend byte limit.
-- [x] Implement feedback history polish: status filters, average ratings and actions (local QA pending).
-- [x] Implement details with overall average, separate general comments and status sequence (local QA pending).
-- [ ] Add a professionally formatted PDF receipt with authorized access, readable pagination and safe text handling; retain text fallback if needed.
+- [x] Implement feedback history polish: status filters, average ratings and actions (initial light-mode QA passed).
+- [x] Implement details with overall average, separate general comments and status sequence (initial light-mode QA passed).
+- [x] Implement A4 print / Save as PDF receipt with ownership checks and TXT fallback (local PDF export and pagination QA pending). Direct server-side PDF attachment remains a separate possible enhancement.
 - [ ] Refine profile layout and optional password strength guidance without breaking shared authentication rules.
 - [ ] Agree on human-readable dates and explicit timezone handling; current timestamps are database values, not necessarily browser-local.
 - [ ] Test mobile/tablet, light/dark/auto, keyboard, empty/error states, long names and multilingual comments.
@@ -217,3 +217,11 @@ Based on the local screenshots and manual tests shared during development. Updat
 - Update this guide and the original task checklist only as features and tests are actually completed.
 
 Quality over speed: finish working features, consistent visual design, accessibility, security and maintainability before marking the project ready.
+
+## Receipt export and latest verification
+
+- Dashboard: 2 submissions, 2 pending, 0 reviewed, 0 resolved; 2 of 6 eligible assignments (33%) confirmed in light and dark modes.
+- My Feedback: two rows, PHP with MySQL 4.25/5 and Cyber Security 4.33/5; amber submitted status and human-readable database times displayed. Reviewed (0) filter correctly showed 0 of 2 and an informative empty state. Clear filter followed by details navigation worked.
+- Feedback Details: PHP with MySQL reference #2, 12 ratings totaling 51 (4.25/5), correct selected ratings and general comments separate, submitted stage visible. Reviewed/resolved transitions remain to test with Part 3. Dark-mode details and measured contrast remain pending.
+- Shared dark header still uses its existing grey; coordinate navy branding across roles during integration.
+- New `receipt.php`, `receipt.css`, `receipt.js`: standalone white A4 receipt with navy typography, blue accent, status pill, reference, course/instructor, database submission date, calculated average, every rating and comments. No student email, roll number or password included. Existing ownership-scoped helper and private/no-store response used; escaped content; no external resources. PDF receipt opens preview; Print / Save as PDF invokes browser print. TXT remains on details and preview. No Composer or Docker changes. Browser pagination and availability of script-specific fonts may vary; verify output, long comments and unauthorized IDs before release.

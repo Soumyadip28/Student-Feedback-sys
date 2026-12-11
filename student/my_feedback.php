@@ -64,7 +64,7 @@ require __DIR__ . '/_navigation.php';
                 <td class="text-nowrap"><?= student_escape(student_display_date($row['submitted_at'])) ?></td>
                 <td class="text-nowrap portal-number"><?php if ($row['average_rating'] !== null): ?><span class="portal-rating-star" aria-hidden="true">★</span> <strong><?= number_format((float) $row['average_rating'], 2) ?></strong><span class="small text-body-secondary">/5</span><?php else: ?>&mdash;<?php endif; ?></td>
                 <td><span class="portal-status portal-status-<?= student_status_class($row['status']) ?>"><?= student_escape(ucfirst($row['status'])) ?></span></td>
-                <td><div class="d-flex flex-wrap gap-2"><a class="btn btn-sm btn-outline-primary text-nowrap" href="feedback_detail.php?id=<?= (int) $row['feedback_id'] ?>">View details</a><a class="btn btn-sm btn-outline-secondary text-nowrap" href="download_feedback.php?id=<?= (int) $row['feedback_id'] ?>">TXT receipt</a></div></td>
+                <td><div class="d-flex flex-wrap gap-2"><a class="btn btn-sm btn-outline-primary text-nowrap" href="feedback_detail.php?id=<?= (int) $row['feedback_id'] ?>">View details</a><a class="btn btn-sm btn-outline-secondary text-nowrap" href="receipt.php?id=<?= (int) $row['feedback_id'] ?>">PDF receipt</a></div></td>
             </tr>
             <?php endforeach; ?>
             </tbody></table></div>

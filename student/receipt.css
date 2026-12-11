@@ -1,0 +1,60 @@
+/* Standalone light receipt for screen and A4 print. */
+:root { color-scheme: light; --navy:#0f172a; --blue:#2563eb; --muted:#475569; --line:#dbe3ed; --surface:#f8fafc; }
+* { box-sizing:border-box; }
+body { margin:0; background:#e9eef5; color:var(--navy); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; }
+.toolbar { max-width:210mm; margin:20px auto 12px; padding:0 16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.toolbar a { color:#1d4ed8; font-weight:600; }
+.toolbar button { background:var(--blue); color:#fff; border:1px solid var(--blue); border-radius:8px; padding:10px 16px; font:inherit; font-weight:600; cursor:pointer; }
+.toolbar :focus-visible { outline:2px solid #1d4ed8; outline-offset:3px; }
+.toolbar p { flex-basis:100%; margin:0; color:var(--muted); font-size:12px; }
+.receipt { max-width:210mm; margin:0 auto 24px; padding:15mm 16mm; background:#fff; border:1px solid var(--line); box-shadow:0 8px 28px #0f172a14; overflow-wrap:anywhere; }
+.receipt-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-bottom:12px; border-bottom:3px solid var(--blue); }
+.brand { font-size:24px; font-weight:750; letter-spacing:-.5px; line-height:1.1; }
+.brand span { color:var(--blue); }
+.muted { color:var(--muted); font-size:12px; margin:3px 0; }
+.private-label,.eyebrow { color:#1d4ed8; font-size:10px; font-weight:700; letter-spacing:.09em; }
+.private-label { border:1px solid var(--line); border-radius:5px; padding:5px 9px; }
+.intro { margin:18px 0 14px; }
+h1 { font-size:30px; letter-spacing:-.6px; line-height:1.2; margin:3px 0; }
+h2 { font-size:16px; line-height:1.3; margin:0 0 5px; }
+.summary { display:grid; grid-template-columns:minmax(0,1fr) minmax(125px,30%); gap:16px; align-items:center; border:1px solid var(--line); background:var(--surface); padding:14px; border-radius:8px; }
+.summary h2 { font-size:19px; margin:5px 0 7px; }
+dl { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:3px 12px; margin:0; font-size:12px; }
+dt { color:var(--muted); } dd { margin:0; }
+.status { display:inline-block; border-radius:12px; padding:2px 8px; background:#e2e8f0; color:#334155; font-weight:650; }
+.status.warning { background:#fef3c7; color:#92400e; }
+.status.info { background:#e0f2fe; color:#075985; }
+.status.success { background:#d1fae5; color:#065f46; }
+.score { border-left:1px solid var(--line); padding:8px 0 8px 12px; text-align:center; }
+.score-value { color:#1d4ed8; font-size:32px; line-height:1.25; font-weight:750; font-variant-numeric:tabular-nums; }
+.score-value small { font-size:13px; color:var(--muted); font-weight:500; }
+.responses,.comments { margin-top:18px; }
+.answers { list-style:none; padding:0; margin:8px 0 0; }
+.answers li { padding:7px 0; border-bottom:1px solid var(--line); }
+.answer-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px; align-items:baseline; font-size:12px; }
+.rating { color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.rating strong { color:#1d4ed8; margin-right:3px; }
+.comment-text { white-space:pre-wrap; overflow-wrap:anywhere; margin:6px 0 0; font-size:12px; }
+.comments { border-left:3px solid var(--blue); padding:4px 0 4px 12px; }
+.receipt-footer { border-top:1px solid var(--line); margin-top:18px; padding-top:8px; color:var(--muted); font-size:10px; }
+.receipt-footer p { margin:3px 0; }
+@media screen and (max-width:600px) {
+ .receipt { padding:20px 16px; margin:0 10px 20px; }
+ .summary { grid-template-columns:1fr; }
+ .score { border-left:0; border-top:1px solid var(--line); padding:12px 0 0; }
+ .answer-row { grid-template-columns:1fr; gap:2px; }
+}
+@page { size:A4; margin:13mm 14mm; }
+@media print {
+ * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+ body { background:#fff; }
+ .toolbar { display:none !important; }
+ .receipt { margin:0; padding:0; max-width:none; border:0; box-shadow:none; }
+ .receipt-header,.intro,.summary,.answer-row,.receipt-footer { break-inside:avoid; }
+ h1,h2 { break-after:avoid; }
+ .comment-text { orphans:2; widows:2; }
+ .responses,.comments { margin-top:15px; }
+ .answers li { padding:5px 0; }
+ .receipt-footer { margin-top:14px; }
+}

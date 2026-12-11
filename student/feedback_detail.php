@@ -17,7 +17,7 @@ require __DIR__ . '/_navigation.php';
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div><div class="small text-uppercase fw-semibold text-primary mb-2">Student portal</div>
             <h1 class="h3 fw-bold mb-1">Feedback Details</h1><p class="text-body-secondary mb-0">Your submitted evaluation is read-only.</p></div>
-        <a class="btn btn-primary" href="download_feedback.php?id=<?= (int) $row['feedback_id'] ?>">Download TXT receipt</a>
+        <div class="d-flex flex-wrap gap-2"><a class="btn btn-primary" href="receipt.php?id=<?= (int) $row['feedback_id'] ?>">PDF receipt</a><a class="btn btn-outline-secondary" href="download_feedback.php?id=<?= (int) $row['feedback_id'] ?>">TXT receipt</a></div>
     </div>
     <section class="card shadow-sm mb-4"><div class="card-body p-3 p-md-4">
         <div class="row g-3 align-items-center">
