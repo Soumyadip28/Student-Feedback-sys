@@ -286,3 +286,10 @@ Quality over speed: finish working features, consistent visual design, accessibi
 - Authenticated GET requests as student #2 to `receipt.php` and `download_feedback.php` for the same three IDs all returned HTTP 404, the expected error message, and no Content-Disposition header (6/6). The printable HTML receipt (browser Save as PDF) and TXT download passed the tested ownership restrictions.
 - Restored student #2 to `is_verified = 0`; subsequent database query confirmed original verification status and two total feedback rows. Logout/session disposal was instructed separately; the SQL output does not independently verify session termination. No application code or schema changes made. Tests cover the observed student-to-student access cases, not all authenticated role restrictions or response-body disclosure possibilities.
 - Next: server-side input validation with an eligible unsubmitted assignment, authenticated role checks, source-map errors, desktop accessibility/performance and final visual review. Advanced mobile adjustments remain deferred.
+
+### Server-side input validation — desktop QA (12 December 2026)
+
+- Authenticated test student #1 opened the eligible, unsubmitted Database Management assignment #2 (DEMO502). Safari console sent POST requests using the form fields and session token, with one invalid input per test.
+- Five checks passed: missing rating, rating of 6, empty comment, 4,001-byte ASCII comment, and invalid CSRF token. Each response returned HTTP 200 without redirect and contained the expected validation message.
+- A subsequent read-only SQL query confirmed two total feedback records and zero feedback records for student #1 / assignment #2. No test submission was stored. No application code or schema changes made.
+- All six planned core security categories passed the observed scenarios. This is not a comprehensive security assessment; authenticated role restrictions, additional boundary cases and concurrent requests remain outside the completed checks. Continue with role testing, source-map diagnostics, desktop accessibility/performance and final UI review before handover. Advanced mobile polish remains deferred.
