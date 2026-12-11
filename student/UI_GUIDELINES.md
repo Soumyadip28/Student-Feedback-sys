@@ -27,6 +27,9 @@ PHP 8.2, MySQL 8.0, HTML, local Bootstrap CSS/JS, JavaScript, Docker/Podman Comp
 | `my_feedback.php` | Current student's submission history and actions |
 | `feedback_detail.php` | Read-only ratings, comments and current status |
 | `download_feedback.php` | Authorized downloadable UTF-8 text receipt (fallback) |
+| `receipt.php` | Ownership-scoped print-ready receipt preview |
+| `receipt.css` | Standalone light A4 print and responsive screen styling |
+| `receipt.js` | Browser print / Save as PDF action |
 | `profile.php` | Academic information, name/phone updates, password change |
 | `_helpers.php` | Student authentication integration, escaping, CSRF checks, ownership-scoped queries, status mapping |
 | `_navigation.php` | Student navigation and active-page state; loads student stylesheet |
@@ -179,6 +182,7 @@ Based on the local screenshots and manual tests shared during development. Updat
 | Database persistence | First submission confirmed with 12 answers and average 4.33 |
 | History and details | Initial display verified |
 | TXT receipt | Download opened successfully |
+| A4 PDF receipt | Safari export passed for the 12-question sample; one portrait page, 100% scale, selectable text, no visible clipping or browser headers/footers |
 | Dashboard counters and 1 of 6 completion (17%) | Observed before second submission |
 | Profile name and phone update; displayed session name | Passed initial checks |
 | Incorrect current password and mismatch rejection | Passed manual checks |
@@ -199,7 +203,7 @@ Based on the local screenshots and manual tests shared during development. Updat
 - [ ] Refine survey field-level validation, completion indicator visibility and submission confirmation; make comment length language user-friendly while preserving the backend byte limit.
 - [x] Implement feedback history polish: status filters, average ratings and actions (initial light-mode QA passed).
 - [x] Implement details with overall average, separate general comments and status sequence (initial light-mode QA passed).
-- [x] Implement A4 print / Save as PDF receipt with ownership checks and TXT fallback (local PDF export and pagination QA pending). Direct server-side PDF attachment remains a separate possible enhancement.
+- [x] Implement A4 print / Save as PDF receipt with ownership checks and TXT fallback (sample Safari PDF export and single-page A4 pagination QA passed; long/multilingual comments and authorization edge cases pending). Direct server-side PDF attachment remains a separate possible enhancement.
 - [ ] Refine profile layout and optional password strength guidance without breaking shared authentication rules.
 - [ ] Agree on human-readable dates and explicit timezone handling; current timestamps are database values, not necessarily browser-local.
 - [ ] Test mobile/tablet, light/dark/auto, keyboard, empty/error states, long names and multilingual comments.
@@ -225,3 +229,11 @@ Quality over speed: finish working features, consistent visual design, accessibi
 - Feedback Details: PHP with MySQL reference #2, 12 ratings totaling 51 (4.25/5), correct selected ratings and general comments separate, submitted stage visible. Reviewed/resolved transitions remain to test with Part 3. Dark-mode details and measured contrast remain pending.
 - Shared dark header still uses its existing grey; coordinate navy branding across roles during integration.
 - New `receipt.php`, `receipt.css`, `receipt.js`: standalone white A4 receipt with navy typography, blue accent, status pill, reference, course/instructor, database submission date, calculated average, every rating and comments. No student email, roll number or password included. Existing ownership-scoped helper and private/no-store response used; escaped content; no external resources. PDF receipt opens preview; Print / Save as PDF invokes browser print. TXT remains on details and preview. No Composer or Docker changes. Browser pagination and availability of script-specific fonts may vary; verify output, long comments and unauthorized IDs before release.
+
+### PDF export acceptance record — 11 December 2026
+
+- Local pull through `ee3a6da`: ten student PHP files passed syntax checks. Receipt preview and Safari print action worked.
+- Actual exported sample PDF inspected: 595 × 842 pt (A4 portrait), 1 page, 39,226 bytes, extractable text. All 12 responses, reference, course, instructor, submitted status, average 4.25/5 (51/12), full general comments and footer present. No visible clipping or overlap; navy/royal-blue/slate branding and amber status retained.
+- Recommended Safari settings: A4, Portrait, 100% scaling, all pages, print backgrounds enabled, browser headers/footers disabled; choose PDF → Save as PDF. No printer or extra dependency required. The result is browser-generated, not a direct server PDF download.
+- Privacy: browser-generated PDF metadata can include the local account's author name. The private-copy label is not encryption or access control once exported. Review metadata before external sharing; never commit private receipt files.
+- Scope of pass: one representative desktop Safari export. Long or multilingual comments, multi-page layout, other browsers, ownership denial and mobile receipt testing remain pending. Do not mark the full security/accessibility audit complete on this basis.
