@@ -293,3 +293,9 @@ Quality over speed: finish working features, consistent visual design, accessibi
 - Five checks passed: missing rating, rating of 6, empty comment, 4,001-byte ASCII comment, and invalid CSRF token. Each response returned HTTP 200 without redirect and contained the expected validation message.
 - A subsequent read-only SQL query confirmed two total feedback records and zero feedback records for student #1 / assignment #2. No test submission was stored. No application code or schema changes made.
 - All six planned core security categories passed the observed scenarios. This is not a comprehensive security assessment; authenticated role restrictions, additional boundary cases and concurrent requests remain outside the completed checks. Continue with role testing, source-map diagnostics, desktop accessibility/performance and final UI review before handover. Advanced mobile polish remains deferred.
+
+### Authenticated student role restrictions — desktop QA (12 December 2026)
+
+- While logged in as test student #1, Safari console GET requests to `admin/dashboard.php` and `teacher/dashboard.php` both redirected to `student/dashboard.php?error=access_denied`; both checks reported `redirected: true` and `blocked: true` (2/2 passed).
+- These checks cover student access to the existing restricted dashboard entry points on this branch. Teacher/admin access to student pages, other privileged routes, and full cross-role integration must be tested after the remaining portals are implemented. No application code or database changes made for this test.
+- Safari still reported three source-map loading errors on the survey page; investigate their exact asset URLs during desktop technical QA. Desktop accessibility, performance and visual review remain pending; advanced mobile adjustments are deferred.
