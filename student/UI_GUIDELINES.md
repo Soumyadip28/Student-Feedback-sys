@@ -1,15 +1,219 @@
-# Portal design reference
+# Student Portal — Design, Implementation & Team Handover
 
-Use the existing shared Bootstrap assets and theme switcher. Keep branding, colors, and spacing consistent across roles. This stylesheet is scoped to student pages; coordinate with the group before moving shared rules to the common stylesheet.
+> Part 2: Student Feedback Submission Engine · FeedbackSys  
+> Working branch: `part2-student-feedback`  
+> Status: core workflow implemented and initially tested; premium refinement and final QA in progress.  
+> Baseline reviewed: `3123bf8`.
 
-- Use Bootstrap theme variables rather than fixed white or black backgrounds.
-- Use a role navigation bar with a subtle primary active state and aria-current.
-- Use h1 page titles, h2 section headings, consistent card borders, and restrained shadows.
-- Use row g-3 for cards, p-3 or p-4 for inner spacing, mb-4 between major sections.
-- Use primary buttons for the main action and outline buttons for secondary actions.
-- Use short, readable labels, text plus color for status, and keyboard-visible focus.
-- Use the existing local assets and consistent stroke-based SVG icons; decorative icons should be aria-hidden.
-- Test narrow screens, both themes, keyboard navigation and empty/error states.
-- Keep server authorization and validation separate from visual state.
+This is the living reference for teammates developing the Teacher and Admin portals. It explains what Part 2 does, how its data connects to the rest of the system, the design decisions already implemented, and the standards proposed for the final integrated application. Refer to [part2.md](../part2.md) for the original assignment checklist.
 
-The student dashboard is a reference for layout; teacher/admin metrics must come from their own role-authorized data. No shared files were changed in this pass.
+## 1. Scope and responsibilities
+
+- Part 1: shared infrastructure, database, authentication and course management.
+- Part 2: student course discovery, survey submission, dashboard, history, details, receipt and profile.
+- Part 3: teacher portal, admin feedback moderation and analytics.
+- Keep Part 2 changes in `student/`. Coordinate with teammates before changing shared files, schema, authentication or global styles. The student portal is the visual reference, not a replacement for teacher/admin business logic.
+- A merge does not automatically make the portals visually identical. Reuse common patterns deliberately and perform an integration review.
+
+## 2. Technology and file map
+
+PHP 8.2, MySQL 8.0, HTML, local Bootstrap CSS/JS, JavaScript, Docker/Podman Compose. Reuse existing shared header, footer, authentication and theme switcher. Avoid new CDNs and dependencies unless the team agrees.
+
+| File | Purpose |
+| --- | --- |
+| `dashboard.php` | Student KPIs, completion percentage, quick actions and five recent submissions |
+| `catalog.php` | Course search, department/semester filters, faculty and eligibility |
+| `feedback_submit.php` | Dynamic ratings, required general comments, validation and transactional submission |
+| `my_feedback.php` | Current student's submission history and actions |
+| `feedback_detail.php` | Read-only ratings, comments and current status |
+| `download_feedback.php` | Authorized downloadable text receipt (PDF planned) |
+| `profile.php` | Academic information, name/phone updates, password change |
+| `_helpers.php` | Student authentication integration, escaping, CSRF checks, ownership-scoped queries, status mapping |
+| `_navigation.php` | Student navigation and active-page state; loads student stylesheet |
+| `portal.css` | Role-local theme-aware component styling |
+| `survey.js` | Live answered-question progress and UTF-8 comment byte counter |
+| `UI_GUIDELINES.md` | This living design, testing and handover reference |
+
+## 3. Functional workflow and integration contract
+
+Student login → Overview → Course Catalog → Give Feedback → My Feedback → View Details / Download Receipt.
+
+- Catalog defaults to the student's department and semester; other courses can be browsed, but feedback requires matching department, semester and section and a verified assigned teacher.
+- Survey questions are fetched from `questions`, not hardcoded. One rating (1–5) per question and nonblank general comments (up to 4,000 bytes after trimming) are required.
+- Successful submission creates one `feedback` row and one `feedback_answers` row per question, then redirects to history with a success message.
+- The unique key on `feedback(student_id, assignment_id)` prevents duplicate submissions, supported by PHP checks and transactions. The rating check and answer uniqueness are also enforced in the shared schema.
+- General comments are stored once in `feedback_answers.answer_text` on the first question's answer. Treat them as **general comments**, not as comments specifically about that question. Do not duplicate them or assume a separate comments column exists.
+- Status values: `submitted` → `reviewed` → `resolved`. The student can read status; moderation belongs to Part 3. The present schema has a submission timestamp but no separate review/resolution timestamp. Do not invent timestamps or claim a historical audit trail.
+- Dashboard total/pending/reviewed/resolved counts come from the logged-in student's feedback. Completion = completed eligible assignments / all currently eligible assignments, rounded to a whole percent; zero eligible assignments shows 0% and an explanatory message.
+- Profile: name and phone are editable; academic information and email are read-only here. Password update requires current password verification and matching new passwords, minimum six characters and maximum 72 bytes under current project rules. Recommend longer unique passwords.
+- Receipt currently downloads a UTF-8 TXT file. PDF is an enhancement, not a completed feature.
+
+### Shared database relationships
+
+```text
+users (student) ── feedback ── feedback_answers ── questions
+                      │
+              course_assignments
+                 │           │
+               courses   users (teacher)
+```
+
+| Table | Integration notes |
+| --- | --- |
+| users | Roles, verification, profile and academic fields |
+| courses | Course code, name, department, semester, section |
+| course_assignments | Links courses to teachers; use assignment_id as the feedback target |
+| questions | Dynamic standard survey questions |
+| feedback | Student, assignment, status, submitted_at |
+| feedback_answers | Question, rating, optional answer_text |
+
+Teacher queries must be restricted to their own course assignments; student identity and individual comments must follow the agreed confidentiality policy. Admin moderation is role-restricted. Do not trust user-supplied IDs or copy student queries without adapting authorization. Use real database aggregates, avoid hardcoded KPIs, and coordinate any schema migration.
+
+## 4. Design direction
+
+Modern, minimal academic SaaS: eye-catching through colour balance, readable typography, meaningful icons, orderly spacing and strong hierarchy — not decorative clutter. Keep the FeedbackSys logo, shared header/footer, Bootstrap foundation, and Light / Dark / Auto switcher consistent across roles. Role content and metrics differ.
+
+### 4.1 Proposed final colour palette
+
+These values are **design targets**, not a claim that the current CSS already uses these exact hex codes. The existing implementation uses Bootstrap theme variables. Coordinate shared adoption and test actual foreground/background combinations before release.
+
+| Token / meaning | Light target | Dark target |
+| --- | --- | --- |
+| Page background | `#F8FAFC` | `#0F172A` |
+| Card surface | `#FFFFFF` | `#1E293B` |
+| Main text | `#0F172A` | `#F1F5F9` |
+| Secondary text | `#64748B` | `#94A3B8` |
+| Border | `#E2E8F0` | `#334155` |
+| Primary accent | `#2563EB` | `#60A5FA` |
+
+Semantic reference hues:
+
+| Colour | Reference | Usage |
+| --- | --- | --- |
+| Royal blue | `#2563EB` | Primary actions, active navigation, available courses and progress |
+| Emerald | `#059669` | Successful actions and resolved feedback |
+| Amber | `#D97706` | Pending review / submitted status |
+| Sky blue | `#0284C7` | Reviewed status and information |
+| Slate | `#64748B` | Unavailable or neutral states |
+| Crimson | `#DC2626` | Errors and destructive actions |
+
+Use these as semantic hues, not necessarily text colours. Choose lighter/darker accessible variants for each theme. White-on-amber or white-on-light-green may not be legible. Prefer dark text on light tints and light text on dark tints, with verified contrast. Use the 60–30–10 balance as a flexible heuristic: mostly neutral backgrounds and surfaces, restrained accents. Do not assign different meanings to the same status across roles.
+
+**Current discrepancy to resolve:** catalog Submitted badge is green and history Submitted badge is neutral; the proposed shared convention is amber for submitted/pending review, sky for reviewed, emerald for resolved. Green success alerts remain separate from status badges. Always include readable status text, not colour alone.
+
+### 4.2 Component and layout standards
+
+| Component | Standard |
+| --- | --- |
+| Typography | Existing system/Bootstrap font stack, one clear H1 page title, H2 sections, readable descriptions; use tabular numerals for KPIs |
+| Spacing | Bootstrap `g-3`, `p-3` / `p-4`, `mb-4` between major sections; consistent alignment |
+| Cards | Subtle borders, restrained shadows, current portal radius .9rem; equal heights for metric cards |
+| Buttons/inputs | Current portal radius .55rem; one clear primary action; outline secondary actions |
+| Navigation | Overview / Course Catalog / My Feedback / My Profile; active background tint, aria-current, wrapping tabs |
+| Icons | Consistent local stroke-based SVGs; decorative icons aria-hidden; text labels for actions |
+| Tables | Responsive wrapper, subtle header surface, aligned columns, hover state, clear empty state |
+| Ratings | Five clearly labelled options, single selection per question, visible selected and keyboard focus states |
+| Progress | Accurate text count plus rounded bar; no fake data or colour-only information |
+| Forms | Visible labels, required indicators, actionable validation, retain non-sensitive inputs when appropriate |
+| Feedback | Consistent success/error alerts, status labels and clear next actions |
+| Motion | Minimal; respect prefers-reduced-motion |
+
+### 4.3 Reuse for Part 3
+
+- Current CSS is scoped using `main:has(.student-portal-nav)` and student-prefixed selectors; do not include it blindly on unrelated pages. Use role-specific equivalents or coordinate extracting shared classes/tokens into a common stylesheet.
+- Use Bootstrap theme variables such as `--bs-body-bg`, `--bs-tertiary-bg`, `--bs-border-color`, `--bs-primary-bg-subtle` and `--bs-primary-text-emphasis`.
+- Adapt the student dashboard metric-card pattern for teacher/admin metrics (assigned courses, responses, average rating, moderation counts) using their own authorized data.
+- Keep the same component proportions and theme semantics. Use the existing local assets.
+- Aim for WCAG 2.2 AA contrast (4.5:1 normal text, 3:1 large text and relevant UI indicators), keyboard navigation, visible focus and touch-friendly targets. These are acceptance targets, not certification.
+- Verify widths around 375px, 768px and desktop. Allow tables to scroll within their own wrapper rather than the whole page.
+
+## 5. Security and code quality
+
+Implemented protections observed in Part 2 source and shared schema: student authentication integration; prepared SQL queries; output escaping; CSRF verification for POST operations; server-side eligibility checks; transactional writes; duplicate guards and database uniqueness; ownership-scoped feedback history/detail/download; current-password verification and password hashing; session ID regeneration after password change; private receipt no-store header.
+
+These are implementation observations, not a completed penetration test.
+
+- Keep server-side authorization and validation authoritative, even when JavaScript is disabled.
+- Do not expose passwords, OTPs, tokens, SMTP configuration or real student data in commits, screenshots or demo receipts.
+- Local OTP display is a shared authentication development-mode feature, not a Part 2 change. Do not deploy it as a production verification mechanism.
+- Use consistent error messages, avoid displaying database exceptions to users, and log errors server-side.
+- Confirm cross-account access is denied for both details and downloads; test invalid IDs, unauthorized roles, forged submissions, duplicate requests, CSRF and unexpected rating inputs.
+- Coordinate password policy, session revocation and production configuration with the group.
+
+## 6. Local setup and demo testing
+
+Run from the cloned project root on the student's development machine:
+
+```bash
+git fetch origin
+git switch part2-student-feedback
+git pull --ff-only origin part2-student-feedback
+docker compose up -d --build
+docker compose ps
+```
+
+For a new clone, if `config/mail.php` is missing, copy the example without overwriting existing settings: `cp -n config/example.mail.php config/mail.php`. Keep local credentials private. The schema initializes on first boot; do not remove volumes to troubleshoot unless data loss is explicitly intended.
+
+Open `http://localhost:8000`, register a test student and complete local verification. Use the normal login page and navigate to the student dashboard.
+
+Demo data used during development: 10 sample courses, 12 survey questions, 3 verified test teachers with course assignments; BCA Semester 5 Section A student has 6 eligible assignments. Two test submissions (Cyber Security and PHP with MySQL) were observed in history. These are local test records, **not** production data or guaranteed data in another teammate's database. A fresh database needs appropriate courses, questions and verified teacher assignments. Use the agreed admin/seed process; do not commit test passwords or rely on numeric IDs being identical across machines.
+
+PHP syntax check:
+
+```bash
+docker compose exec app find student -name '*.php' -exec php -l {} \;
+```
+
+After updates, refresh Safari without cache (Option + Command + R). No container rebuild is usually needed for mounted source edits.
+
+## 7. Verification record
+
+Based on the local screenshots and manual tests shared during development. Update this table as work continues.
+
+| Check | Result |
+| --- | --- |
+| Git pull through 3123bf8 and PHP lint | Passed; nine PHP files |
+| Local Docker app / database and student login | Passed initial checks |
+| Catalog default listing, eligibility and submitted state | Observed working |
+| Survey dynamic 12 questions and ratings | Observed working |
+| Database persistence | First submission confirmed with 12 answers and average 4.33 |
+| History and details | Initial display verified |
+| TXT receipt | Download opened successfully |
+| Dashboard counters and 1 of 6 completion (17%) | Observed before second submission |
+| Profile name and phone update; displayed session name | Passed initial checks |
+| Incorrect current password and mismatch rejection | Passed manual checks |
+| Password update, old password rejected, new password login | Passed manual sequence |
+| Dashboard light/dark, catalog dark, survey dark | Initial desktop visual review passed |
+| Updated rating selection and 4 of 12 progress | Observed working |
+| Submission after UI update | Success alert and two entries observed |
+| Live comment counter | Displayed, live update still to verify |
+| Full survey completion / validation edge cases | Pending dedicated checks |
+| Final dashboard metrics after second submission | Recheck expected 2 of 6 (33%) |
+| Mobile, keyboard, measured contrast, all pages in both themes | Pending |
+| Comprehensive security and role integration | Pending |
+
+## 8. Premium refinement backlog
+
+- [ ] Apply agreed colour tokens and semantic status mapping consistently; verify contrast.
+- [ ] Refine dashboard hierarchy and catalog status summaries, search/filter and empty states.
+- [ ] Refine survey field-level validation, completion indicator visibility and submission confirmation; make comment length language user-friendly while preserving the backend byte limit.
+- [ ] Polish feedback history, status filters, average ratings and actions.
+- [ ] Polish details with overall average, separate general comments and status sequence (no invented review timestamps).
+- [ ] Add a professionally formatted PDF receipt with authorized access, readable pagination and safe text handling; retain text fallback if needed.
+- [ ] Refine profile layout and optional password strength guidance without breaking shared authentication rules.
+- [ ] Agree on human-readable dates and explicit timezone handling; current timestamps are database values, not necessarily browser-local.
+- [ ] Test mobile/tablet, light/dark/auto, keyboard, empty/error states, long names and multilingual comments.
+- [ ] Complete negative security tests and final code review.
+- [ ] Document final implementation and coordinate integration with Part 1 and Part 3.
+
+## 9. Handover and merge checklist
+
+- Review `part2.md`, the current student implementation and this guide before starting Part 3.
+- Coordinate changes to shared CSS/schema/auth; keep role-specific code isolated.
+- Develop on separate feature branches and use reviewed pull requests. Do not force-push or commit secrets, macOS metadata or local-only config.
+- After Part 2 is approved, integrate with the agreed base branch and let teammates branch from the agreed integrated version.
+- Test Student → database → authorized Teacher/Admin → moderation status → Student history/dashboard/receipt end-to-end using demo accounts.
+- Verify the same branding, colour semantics, controls, spacing, navigation, theme and responsive patterns across all three portals.
+- Update this guide and the original task checklist only as features and tests are actually completed.
+
+Quality over speed: finish working features, consistent visual design, accessibility, security and maintainability before marking the project ready.
