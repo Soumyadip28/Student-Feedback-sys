@@ -84,6 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 $pageTitle = 'Give Feedback';
 require_once __DIR__ . '/../includes/header.php';
+require __DIR__ . '/_navigation.php';
 ?>
 <div class="mx-auto" style="max-width: 820px">
     <a href="<?= BASE_URL ?>student/catalog.php" class="btn btn-sm btn-outline-secondary mb-3">Back to Course Catalog</a>

@@ -3,6 +3,7 @@ require_once __DIR__ . '/_helpers.php';
 $row = student_feedback_detail($pdo, (int) filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT));
 $pageTitle = 'Feedback Details';
 require_once __DIR__ . '/../includes/header.php';
+require __DIR__ . '/_navigation.php';
 ?>
 <div class="mx-auto" style="max-width: 820px">
 <a href="my_feedback.php" class="btn btn-sm btn-outline-secondary mb-3">Back to My Feedback</a>

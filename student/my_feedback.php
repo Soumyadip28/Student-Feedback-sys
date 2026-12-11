@@ -3,6 +3,7 @@ require_once __DIR__ . '/_helpers.php';
 $rows = student_feedback_rows($pdo, student_id());
 $pageTitle = 'My Feedback';
 require_once __DIR__ . '/../includes/header.php';
+require __DIR__ . '/_navigation.php';
 ?>
 <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-2">
 <div><h3 class="fw-bold mb-1">My Feedback</h3><p class="text-body-secondary mb-0">Track your submitted course evaluations.</p></div>

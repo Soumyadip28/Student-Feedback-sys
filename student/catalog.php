@@ -50,6 +50,7 @@ if ($semester !== '' && !in_array($semester, $semesters, true)) {
 
 $pageTitle = 'Course Catalog';
 require_once __DIR__ . '/../includes/header.php';
+require __DIR__ . '/_navigation.php';
 ?>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
