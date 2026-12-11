@@ -129,7 +129,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <span class="text-body-secondary small">Not your class</span>
                             <?php else: ?>
                                 <span class="badge text-bg-primary">Eligible</span>
-                                <button type="button" class="btn btn-sm btn-outline-primary ms-1" disabled>Give Feedback</button>
+                                <a class="btn btn-sm btn-outline-primary ms-1" href="<?= BASE_URL ?>student/feedback_submit.php?assignment_id=<?= (int) $course['assignment_id'] ?>">Give Feedback</a>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -138,6 +138,6 @@ require_once __DIR__ . '/../includes/header.php';
         </table>
     </div>
 </div>
-<p class="small text-body-secondary mt-3">Feedback submission will be enabled when the feedback form is implemented.</p>
+
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
