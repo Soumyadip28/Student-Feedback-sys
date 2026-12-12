@@ -2,10 +2,18 @@
 
 > Part 2: Student Feedback Submission Engine · FeedbackSys  
 > Working branch: `part2-student-feedback`  
-> Status: core workflow implemented and initially tested; premium refinement and final QA in progress.  
-> Baseline reviewed: `3123bf8`.
+> Status: student implementation complete for the planned desktop college demonstration; integration approval and remaining QA pending.  
+> Latest code baseline reviewed and locally linted: `adc6f28` (12 December 2026). Historical QA records below retain their original baseline.
 
 This is the living reference for teammates developing the Teacher and Admin portals. It explains what Part 2 does, how its data connects to the rest of the system, the design decisions already implemented, and the standards proposed for the final integrated application. Refer to [part2.md](../part2.md) for the original assignment checklist.
+
+## Current handover status — 12 December 2026
+
+The seven implementation components listed in the original [Part 2 checklist](../part2.md) are present: catalog, submission form, dashboard, history, detail, TXT download (with a separate browser PDF receipt), and profile. The original root checklist is an earlier planning snapshot; its unchecked boxes are not the current implementation status. Leave the root file to team coordination. For handover, use this guide, the `part2-student-feedback` branch and the reviewed code baseline. Do not merge into the team's base branch without approval.
+
+**Local demonstration:** use the shared login and a verified test student, show Overview, Course Catalog, the rating form, My Feedback, read-only details, receipt and profile in desktop Safari. The current demo student has three of six eligible assignments completed (50%). A new installation will not necessarily have these local demo records.
+
+**Outstanding:** long/multilingual PDF pagination and full 4,000-character persistence were not tested end-to-end; mobile/tablet testing is deferred until after the college submission. Other browsers, comprehensive accessibility/security assessment, teacher/admin integration and reviewed/resolved transitions, shared Bootstrap debugging maps, stronger shared password policy and session revocation require additional checks or coordination. No production-readiness or full WCAG/security compliance claim is made.
 
 ## 1. Scope and responsibilities
 
@@ -35,6 +43,7 @@ PHP 8.2, MySQL 8.0, HTML, local Bootstrap CSS/JS, JavaScript, Docker/Podman Comp
 | `_navigation.php` | Student navigation and active-page state; loads student stylesheet |
 | `portal.css` | Role-local theme-aware component styling |
 | `survey.js` | Live answered-question progress and Unicode comment character counter |
+| `profile.js` | Password visibility controls and advisory length/match guidance |
 | `UI_GUIDELINES.md` | This living design, testing and handover reference |
 
 ## 3. Functional workflow and integration contract
@@ -159,7 +168,7 @@ For a new clone, if `config/mail.php` is missing, copy the example without overw
 
 Open `http://localhost:8000`, register a test student and complete local verification. Use the normal login page and navigate to the student dashboard.
 
-Demo data used during development: 10 sample courses, 12 survey questions, 3 verified test teachers with course assignments; BCA Semester 5 Section A student has 6 eligible assignments. Two test submissions (Cyber Security and PHP with MySQL) were observed in history. These are local test records, **not** production data or guaranteed data in another teammate's database. A fresh database needs appropriate courses, questions and verified teacher assignments. Use the agreed admin/seed process; do not commit test passwords or rely on numeric IDs being identical across machines.
+Demo data used during development: 10 sample courses, 12 survey questions, 3 verified test teachers with course assignments; BCA Semester 5 Section A student has 6 eligible assignments. Three test submissions (Cyber Security, PHP with MySQL and Database Management) were observed in history on 12 December. These are local test records, **not** production data or guaranteed data in another teammate's database. A fresh database needs appropriate courses, questions and verified teacher assignments. Use the agreed admin/seed process; do not commit test passwords or rely on numeric IDs being identical across machines.
 
 PHP syntax check:
 
@@ -190,8 +199,8 @@ Based on the local screenshots and manual tests shared during development. Updat
 | Dashboard light/dark, catalog dark, survey dark | Initial desktop visual review passed |
 | Updated rating selection and 4 of 12 progress | Observed working |
 | Submission after UI update | Success alert and two entries observed |
-| Live comment counter | Displayed, live update still to verify |
-| Full survey completion / validation edge cases | Pending dedicated checks |
+| Live comment counter | Passed English, Bengali and emoji tests on 12 December |
+| Full survey completion / validation edge cases | Representative submission and length/required-field tests passed; full concurrent and integration cases pending |
 | Final dashboard metrics after second submission | Passed: 2 of 6 (33%), 2 pending, 0 reviewed, 0 resolved in both desktop themes |
 | Mobile, keyboard, measured contrast, all pages in both themes | Pending |
 | Comprehensive security and role integration | Pending |
@@ -200,7 +209,7 @@ Based on the local screenshots and manual tests shared during development. Updat
 
 - [ ] Apply agreed colour tokens and semantic status mapping consistently; verify contrast.
 - [ ] Refine dashboard hierarchy and catalog status summaries, search/filter and empty states.
-- [ ] Refine survey field-level validation, completion indicator visibility and submission confirmation; make comment length language user-friendly while preserving the backend byte limit.
+- [ ] Refine survey field-level validation, completion indicator visibility and submission confirmation; the comment limit now uses Unicode code points; the representative validation checks passed (see final record below).
 - [x] Implement feedback history polish: status filters, average ratings and actions (initial light-mode QA passed).
 - [x] Implement details with overall average, separate general comments and status sequence (initial light-mode QA passed).
 - [x] Implement A4 print / Save as PDF receipt with ownership checks and TXT fallback (sample Safari PDF export and single-page A4 pagination QA passed; long/multilingual comments and authorization edge cases pending). Direct server-side PDF attachment remains a separate possible enhancement.
@@ -325,4 +334,27 @@ Quality over speed: finish working features, consistent visual design, accessibi
 
 - Replaced the former 4,000-byte restriction with a 4,000 Unicode code-point limit. PHP and JavaScript normalize line endings to LF and trim matching whitespace before counting. A combining sequence or multi-code-point emoji may count as more than one character. Invalid UTF-8 is rejected on the server. Removed the native UTF-16 maxlength to avoid prematurely limiting supplementary characters; JavaScript provides live validation and PHP remains authoritative even without JavaScript.
 - Local schema inspection confirmed `feedback_answers.answer_text` is `TEXT` with `utf8mb4_0900_ai_ci` collation; 4,000 code points require at most 16,000 bytes. No shared schema, authentication, or other role files changed. Survey script URL now includes a content version to avoid stale byte-counter code.
-- Isolated counting expressions checked for ASCII, Bengali, supplementary emoji, line endings, blank whitespace and oversized input; invalid UTF-8 rejected by PHP counting expression. Local Docker/browser and submission regression tests remain pending. The prior 4,001-byte ASCII QA record above is historical; use the new error message for future tests. Recheck long-comment receipt pagination separately.
+- Isolated counting expressions checked for ASCII, Bengali, supplementary emoji, line endings, blank whitespace and oversized input; invalid UTF-8 rejected by PHP counting expression. Local Docker/browser and submission regression results are recorded in the final QA section below. The prior 4,001-byte ASCII QA record above is historical; use the new error message for future tests. Recheck long-comment receipt pagination separately.
+
+## Final desktop QA and source review — 12 December 2026
+
+Evidence: local Docker terminal and Safari screenshots supplied by the developer; read-only GitHub source inspection at `adc6f28`.
+
+| Check | Observed result |
+| --- | --- |
+| Git state before documentation update | Local branch and origin tracking ref at `adc6f28`; clean working tree; `git diff --check` emitted no issues for the working tree |
+| PHP lint after latest code updates | All ten student PHP files reported no syntax errors |
+| Rating border CSS | Normal browser reload with content-versioned CSS reported light rgb(100, 116, 139) and dark rgb(148, 163, 184) |
+| Desktop visual review | Overview, catalog, survey, history, details and profile viewed in Light and Dark modes; sample receipt preview checked |
+| Password wording (`9dc3c01`) | Updated nontechnical instructions visible in Safari; existing six-character minimum and 72-byte backend cap retained; no password change needed for wording check |
+| Comment wording and counter (`adc6f28`) | 4,000 characters shown; Hello = 5, বাংলা = 5, 😀 = 1 Unicode code point |
+| Browser limit | ASCII 3,999 and 4,000 valid; 4,001 invalid |
+| Server limit | Authenticated POST with 3,999 and 4,000 repeated single-code-point emoji did not trigger the length error; 4,001 did. Ratings deliberately omitted, so every request remained invalid overall |
+| Negative-test database count | Two feedback records remained after the above invalid requests |
+| Valid submission and retrieval | Database Management (DEMO502) submitted via normal form, success alert shown, average 3.00/5, third history entry; English, Bengali and emoji visibly preserved in read-only detail |
+| Dashboard regression | Both desktop themes showed 3 submitted, 3 pending, 0 reviewed, 0 resolved, 3 of 6 completed (50%) and 3 remaining |
+| Source review | Prepared statements, output escaping, POST CSRF checks, course eligibility, uniqueness/transaction guards, feedback ownership checks, password hashing and Unicode length validation observed; no obvious blocker in reviewed paths |
+
+Representative Safari performance observations on localhost: Overview 26 and 41 ms, catalog 25 and 47 ms, survey 26 and 44 ms, history 27 and 44 ms, profile 28 and 41 ms, receipt preview 19 and 26 ms; feedback details 28, 117 and 189 ms (full page load per Navigation Timing). These are individual local observations with potentially different cache conditions, not a controlled benchmark or production latency guarantee.
+
+The successful Unicode submission used a short comment, not a full 4,000-code-point comment. Long receipt pagination and exact maximum-length persistence are still unverified. Shared authentication uses session role checks; live revocation/revalidation across all student routes requires coordination. Static review and selected negative tests do not establish absence of vulnerabilities. Bootstrap source-map 404s remain documented; runtime assets returned 200. No shared files, database schema, other roles or executable files are modified by this documentation update.
