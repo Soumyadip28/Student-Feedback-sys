@@ -9,7 +9,6 @@
     const bar = progress.querySelector('.progress-bar');
     const comments = document.getElementById('comments');
     const count = document.getElementById('comments-count');
-    const encoder = new TextEncoder();
     function updateProgress() {
         let answered = 0;
         questions.forEach(question => {
@@ -20,10 +19,11 @@
         bar.style.width = (questions.length ? Math.round(answered / questions.length * 100) : 0) + '%';
     }
     function updateComments() {
-        const bytes = encoder.encode(comments.value.trim()).length;
-        count.textContent = bytes + ' / 4000 bytes';
-        count.classList.toggle('text-danger', bytes > 4000);
-        comments.setCustomValidity(bytes > 4000 ? 'Please keep your comments within 4000 bytes.' : (comments.value.trim() === '' && comments.value !== '' ? 'Enter a comment that is not blank.' : ''));
+        const normalized = comments.value.replace(/\r\n?/g, '\n').replace(/^[\s\0]+|[\s\0]+$/gu, '');
+        const characters = Array.from(normalized).length;
+        count.textContent = characters + ' / 4000 characters';
+        count.classList.toggle('text-danger', characters > 4000);
+        comments.setCustomValidity(characters > 4000 ? 'Please keep your comments within 4,000 characters.' : (characters === 0 && comments.value !== '' ? 'Enter a comment that is not blank.' : ''));
     }
     form.addEventListener('change', updateProgress);
     comments.addEventListener('input', updateComments);

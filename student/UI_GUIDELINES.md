@@ -34,7 +34,7 @@ PHP 8.2, MySQL 8.0, HTML, local Bootstrap CSS/JS, JavaScript, Docker/Podman Comp
 | `_helpers.php` | Student authentication integration, escaping, CSRF checks, ownership-scoped queries, status mapping |
 | `_navigation.php` | Student navigation and active-page state; loads student stylesheet |
 | `portal.css` | Role-local theme-aware component styling |
-| `survey.js` | Live answered-question progress and UTF-8 comment byte counter |
+| `survey.js` | Live answered-question progress and Unicode comment character counter |
 | `UI_GUIDELINES.md` | This living design, testing and handover reference |
 
 ## 3. Functional workflow and integration contract
@@ -42,7 +42,7 @@ PHP 8.2, MySQL 8.0, HTML, local Bootstrap CSS/JS, JavaScript, Docker/Podman Comp
 Student login → Overview → Course Catalog → Give Feedback → My Feedback → View Details / Download Receipt.
 
 - Catalog defaults to the student's department and semester; other courses can be browsed, but feedback requires matching department, semester and section and a verified assigned teacher.
-- Survey questions are fetched from `questions`, not hardcoded. One rating (1–5) per question and nonblank general comments (up to 4,000 bytes after trimming) are required.
+- Survey questions are fetched from `questions`, not hardcoded. One rating (1–5) per question and nonblank general comments (up to 4,000 Unicode code points after trimming and normalizing line endings) are required.
 - Successful submission creates one `feedback` row and one `feedback_answers` row per question, then redirects to history with a success message.
 - The unique key on `feedback(student_id, assignment_id)` prevents duplicate submissions, supported by PHP checks and transactions. The rating check and answer uniqueness are also enforced in the shared schema.
 - General comments are stored once in `feedback_answers.answer_text` on the first question's answer. Treat them as **general comments**, not as comments specifically about that question. Do not duplicate them or assume a separate comments column exists.
@@ -319,3 +319,10 @@ Quality over speed: finish working features, consistent visual design, accessibi
 
 - Local Git and HTTP checks confirmed updated `portal.css` contained both rating border tokens. Safari initially rendered stale CSS. After a temporary cache-busting URL, settled computed border colours matched #94a3b8 (dark) and #64748b (light). The first immediate dark reading retained the previous value, consistent with transition timing. A normal reload restored the old light border (#e2e8f0), so normal navigation was not yet verified.
 - `_navigation.php` now appends a SHA-256 content version to `portal.css` when readable; the URL remains stable until file contents change. The versioned link is used by the six main student pages. No shared assets, database, design, receipt assets or mobile rules modified. Local PHP lint and ordinary reload/navigation verification in both themes are still pending. Recheck rating selection and progress after update. This does not resolve shared Bootstrap source-map warnings or establish full accessibility conformance.
+
+
+### Student comment character limit — 12 December 2026
+
+- Replaced the former 4,000-byte restriction with a 4,000 Unicode code-point limit. PHP and JavaScript normalize line endings to LF and trim matching whitespace before counting. A combining sequence or multi-code-point emoji may count as more than one character. Invalid UTF-8 is rejected on the server. Removed the native UTF-16 maxlength to avoid prematurely limiting supplementary characters; JavaScript provides live validation and PHP remains authoritative even without JavaScript.
+- Local schema inspection confirmed `feedback_answers.answer_text` is `TEXT` with `utf8mb4_0900_ai_ci` collation; 4,000 code points require at most 16,000 bytes. No shared schema, authentication, or other role files changed. Survey script URL now includes a content version to avoid stale byte-counter code.
+- Isolated counting expressions checked for ASCII, Bengali, supplementary emoji, line endings, blank whitespace and oversized input; invalid UTF-8 rejected by PHP counting expression. Local Docker/browser and submission regression tests remain pending. The prior 4,001-byte ASCII QA record above is historical; use the new error message for future tests. Recheck long-comment receipt pagination separately.

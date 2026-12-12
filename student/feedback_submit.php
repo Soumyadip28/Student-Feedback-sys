@@ -34,12 +34,17 @@ if (already_submitted($pdo, $assignmentId)) {
 }
 $questions = $pdo->query('SELECT question_id, question FROM questions ORDER BY question_id')->fetchAll(PDO::FETCH_ASSOC);
 $ratings = is_array($_POST['ratings'] ?? null) ? $_POST['ratings'] : [];
-$comments = is_string($_POST['comments'] ?? null) ? trim($_POST['comments']) : '';
+$comments = is_string($_POST['comments'] ?? null) ? $_POST['comments'] : '';
+// Normalize browser form line endings and trim the same whitespace as survey.js.
+$comments = str_replace(["\r\n", "\r"], "\n", $comments);
+$comments = preg_replace('/\A[\p{Z}\x{0000}\x{0009}-\x{000D}\x{FEFF}]+|[\p{Z}\x{0000}\x{0009}-\x{000D}\x{FEFF}]+\z/u', '', $comments) ?? $comments;
+// Count Unicode code points, including newlines; false means invalid UTF-8.
+$commentLength = preg_match_all('/./us', $comments);
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!student_post_token_valid()) $errors[] = 'Invalid session token. Refresh and try again.';
     if (!$questions) $errors[] = 'No survey questions are configured.';
-    if ($comments === '' || strlen($comments) > 4000) $errors[] = 'Enter a comment of 1–4000 bytes.';
+    if ($commentLength === false || $commentLength < 1 || $commentLength > 4000) $errors[] = 'Enter a comment of 1–4,000 characters using valid text.';
     foreach ($questions as $q) {
         $rating = $ratings[$q['question_id']] ?? null;
         if (!is_string($rating) || !in_array($rating, ['1','2','3','4','5'], true)) {
@@ -135,10 +140,10 @@ require __DIR__ . '/_navigation.php';
                 </fieldset>
             <?php endforeach; ?>
             <label for="comments" class="form-label fw-semibold">General comments <span class="small text-body-secondary fw-normal">(required)</span></label>
-            <textarea id="comments" name="comments" class="form-control" rows="5" required maxlength="4000" aria-describedby="comments-help comments-count" placeholder="What worked well? What could be improved?"><?= student_escape($comments) ?></textarea>
+            <textarea id="comments" name="comments" class="form-control" rows="5" required aria-describedby="comments-help comments-count" placeholder="What worked well? What could be improved?"><?= student_escape($comments) ?></textarea>
             <div class="d-flex flex-wrap justify-content-between gap-2 mt-2 mb-4 small text-body-secondary">
-                <span id="comments-help">Be specific, respectful and constructive. Maximum 4,000 bytes.</span>
-                <span id="comments-count" class="text-nowrap"><?= strlen($comments) ?> / 4000 bytes</span>
+                <span id="comments-help">Be specific, respectful and constructive. Maximum 4,000 characters.</span>
+                <span id="comments-count" class="text-nowrap"><?= $commentLength === false ? 0 : $commentLength ?> / 4000 characters</span>
             </div>
             <div class="student-survey-progress p-3 rounded-3 mb-3">
                 <div class="fw-semibold small mb-1">Before you submit</div>
@@ -147,7 +152,8 @@ require __DIR__ . '/_navigation.php';
             <button class="btn btn-primary px-4" type="submit">Submit Feedback</button>
         </div>
     </form>
-    <script src="<?= BASE_URL ?>student/survey.js" defer></script>
+    <?php $surveyVersion = hash_file('sha256', __DIR__ . '/survey.js'); ?>
+    <script src="<?= BASE_URL ?>student/survey.js<?= $surveyVersion ? '?v=' . $surveyVersion : '' ?>" defer></script>
     <?php endif; ?>
 </div>
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
