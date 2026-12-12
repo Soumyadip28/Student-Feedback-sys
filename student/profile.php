@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $new = is_string($_POST['new_password'] ?? null) ? $_POST['new_password'] : '';
         $confirm = is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '';
         if ($current === '') $errors[] = 'Enter your current password.';
-        if (!preg_match('/^.{6,}$/usD', $new) || strlen($new) > 72 || str_contains($new, "\0")) $errors[] = 'Choose a new password with at least 6 characters and no more than 72 bytes.';
+        if (!preg_match('/^.{6,}$/usD', $new) || strlen($new) > 72 || str_contains($new, "\0")) $errors[] = 'Use at least 6 characters and follow the maximum length explained below. Remove any invalid characters.';
         if ($new !== $confirm) $errors[] = 'The new passwords do not match.';
         if ($new === $current) $errors[] = 'Choose a different password.';
         if (!$errors) {
@@ -141,7 +141,7 @@ require __DIR__ . '/_navigation.php';
                     <?php endif; ?>
                 </div>
                 <?php endforeach; ?>
-                <p id="password-help" class="form-text mb-3">Minimum 6 characters; aim for 15 or more using a unique password or passphrase. Maximum 72 UTF-8 bytes. Length alone does not guarantee strength.</p>
+                <p id="password-help" class="form-text mb-3">Use at least 6 characters; 15 or more is recommended. Choose a unique password or passphrase. Up to 72 standard English letters, numbers or common symbols are allowed; some other characters and emojis reduce this limit. Length alone does not guarantee strength.</p>
                 <div class="profile-note mb-3"><strong class="small">Security tip</strong><p class="small text-body-secondary mb-0 mt-1">Avoid reusing passwords from other accounts. A password manager can help.</p></div>
                 <button class="btn btn-primary" type="submit">Update password</button>
             </form>

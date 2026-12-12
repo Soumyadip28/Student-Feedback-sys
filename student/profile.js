@@ -32,7 +32,7 @@ if (passwordForm && typeof TextEncoder !== 'undefined') {
         fill.style.width = (cappedLength / 15 * 100) + '%';
         let message, tone;
         if (bytes > 72 || next.value.includes('\u0000')) {
-            message = 'Password exceeds the allowed byte limit or contains an invalid character.'; tone = 'danger';
+            message = 'Password is too long or contains an invalid character. Use fewer characters or remove invalid characters.'; tone = 'danger';
         } else if (count < 6) {
             message = 'Add more characters to meet the minimum.'; tone = 'danger';
         } else if (count < 15) {
